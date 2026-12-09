@@ -33,6 +33,8 @@ button{cursor:pointer}
 .topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .avatar{width:40px;height:40px;border-radius:13px;background:var(--accent-soft);display:grid;place-items:center;font-weight:800;font-size:18px;border:2px solid #fed7aa;overflow:hidden;cursor:pointer}
 .sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:11.5px;font-weight:800;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;cursor:pointer}
+.sync-pill.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.sync-pill.syncing{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
 .layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1520px;margin:auto;min-height:calc(100vh - 76px)}
 aside{padding:20px 14px;background:rgba(255,255,255,0.93);border-right:1px solid var(--line)}
 .school-tag{padding:14px;margin-bottom:16px;border-radius:16px;background:linear-gradient(135deg,var(--primary-soft),#fff7ed);font-weight:700;font-family:'Fredoka',sans-serif;color:var(--primary);border:1px solid #a7f3d0;display:flex;align-items:center;gap:10px}
@@ -89,7 +91,6 @@ textarea{min-height:80px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .notice{padding:13px 16px;border-radius:14px;background:var(--accent-soft);color:#9a3412;border:1px solid #fed7aa;font-weight:600;margin:10px 0}
 .notice.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
-/* Games */
 .game-stage{background:linear-gradient(145deg,#fff,#fefce8 60%,#ecfdf5);border:3px solid #a7f3d0;border-radius:24px;padding:22px}
 .game-arena-box{background:#fff;border:2px solid #e2e8f0;border-radius:20px;padding:20px;text-align:center;margin:14px 0}
 .emoji-bounce{display:inline-block;font-size:clamp(36px,6vw,52px);margin:5px}
@@ -101,7 +102,6 @@ textarea{min-height:80px;resize:vertical}
 .mem-card{aspect-ratio:1/1;border-radius:16px;border:3px solid #a7f3d0;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:34px;display:grid;place-items:center;font-family:'Fredoka',sans-serif}
 .mem-card.flipped,.mem-card.matched{background:#fff;color:var(--ink);border-color:#f59e0b}
 .mem-card.matched{background:#dcfce7;border-color:#16a34a}
-/* Chat & Cert */
 .chat-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px}
 .chat-messages{padding:16px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#fcfbf9;border-radius:14px;border:1px solid var(--line)}
 .msg-bubble{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px}
@@ -110,7 +110,6 @@ textarea{min-height:80px;resize:vertical}
 .cert-preview{border:7px double #f59e0b;border-radius:22px;padding:28px;background:radial-gradient(circle at top right,#fef3c7,#fff 55%,#ecfdf5);text-align:center}
 .video-responsive{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;background:#000}
 .video-responsive iframe,.video-responsive video{position:absolute;inset:0;width:100%;height:100%;border:0}
-/* Login */
 .login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:linear-gradient(135deg,#fef3c7 0%,#d1fae5 52%,#ffedd5 100%)}
 body.has-custom-bg .login{background:transparent}
 .loginhero{padding:clamp(28px,6vw,80px);display:flex;flex-direction:column;justify-content:center}
@@ -140,8 +139,15 @@ body.has-custom-bg .login{background:transparent}
 (()=>{
 'use strict';
 
-const KEY = 'lms-tk-cipta-nusa-bakti-online-v3';
+/* =====================================================================
+   TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA DI BARIS INI
+   AGAR SEMUA HP & LAPTOP OTOMATIS TERSINKRON TANPA SETTING LAGI:
+   ===================================================================== */
+const DEFAULT_CLOUD_URL = '';
+
+const KEY = 'lms-tk-cipta-nusa-bakti-online-v4';
 const SESSION_KEY = KEY + '-session';
+const CLOUD_URL_KEY = KEY + '-cloud-url';
 
 const THEME_PRESETS = [
  { id:'emerald', name:'Hijau Zamrud PAUD', primary:'#059669', light:'#10b981', soft:'#ecfdf5', bg:'#fdfbf7' },
@@ -164,6 +170,7 @@ const DEFAULT_ADMIN = {
 };
 
 const SEED = {
+ updatedAt: 1,
  school:{
   name:'TK CIPTA NUSA BAKTI',
   tagline:'Mencetak Generasi Cerdas, Kreatif, Berakhlak Mulia, dan Cinta Tanah Air',
@@ -175,7 +182,7 @@ const SEED = {
  },
  customization:{ themeId:'emerald', bgMode:'preset', bgPresetId:'warm-cream', bgFileUrl:'', bgFileType:'' },
  year:'2026/2027',
- gasUrl:'',
+ gasUrl: DEFAULT_CLOUD_URL,
  lastSyncAt:'',
  gameStars:{},
  users:[
@@ -225,7 +232,6 @@ const SEED = {
  ]
 };
 
-/* ================= UTILITAS & PENJAGA AKUN ADMIN ================= */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
@@ -260,23 +266,47 @@ function ensureAdminAccount(data){
   bio: String(u.bio || ''),
   avatarUrl: String(u.avatarUrl || '')
  })).filter(u => u.username.length > 0);
+ if(!data.users.some(u => u.role === 'Admin' && u.username && u.password)){
+  data.users.unshift(structuredClone(DEFAULT_ADMIN));
+ }
+}
 
- const hasAdmin = data.users.some(u => u.role === 'Admin' && u.username && u.password);
- if(!hasAdmin) data.users.unshift(structuredClone(DEFAULT_ADMIN));
+/* Deteksi URL Cloud dari parameter link (?cloud=...), DEFAULT_CLOUD_URL, atau penyimpanan lokal */
+function resolveInitialCloudUrl(){
+ try {
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get('cloud');
+  if(fromQuery && fromQuery.startsWith('https://')){
+   localStorage.setItem(CLOUD_URL_KEY, fromQuery.trim());
+   return fromQuery.trim();
+  }
+  if(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_URL.startsWith('https://')) return DEFAULT_CLOUD_URL.trim();
+  const saved = localStorage.getItem(CLOUD_URL_KEY);
+  if(saved && saved.startsWith('https://')) return saved.trim();
+ } catch(e){}
+ return '';
 }
 
 function loadDb(){
+ const cloudUrl = resolveInitialCloudUrl();
  try {
-  const raw = localStorage.getItem(KEY);
-  if(!raw) return structuredClone(SEED);
+  const raw = localStorage.getItem(KEY) || localStorage.getItem('lms-tk-cipta-nusa-bakti-online-v3');
+  if(!raw){
+   const fresh = structuredClone(SEED);
+   if(cloudUrl) fresh.gasUrl = cloudUrl;
+   return fresh;
+  }
   const parsed = JSON.parse(raw);
   const merged = Object.assign(structuredClone(SEED), parsed);
   merged.school = Object.assign(structuredClone(SEED.school), parsed.school || {});
   merged.customization = Object.assign(structuredClone(SEED.customization), parsed.customization || {});
+  if(cloudUrl) merged.gasUrl = cloudUrl;
   ensureAdminAccount(merged);
   return merged;
  } catch(e){
-  return structuredClone(SEED);
+  const fresh = structuredClone(SEED);
+  if(cloudUrl) fresh.gasUrl = cloudUrl;
+  return fresh;
  }
 }
 
@@ -288,29 +318,137 @@ try {
 } catch(e){}
 
 let activeMenu = 'Beranda';
-let activeSettingsTab = 'profil';
+let activeSettingsTab = 'cloud';
 let activeChatStudentId = '';
 let selectedMaterialPreview = null;
-let selectedCertPrint = null;
-let selectedRaporPrint = null;
+let syncState = db.gasUrl ? 'ready' : 'local'; // local | ready | syncing | error
+let pushTimer = null;
+let isPushing = false;
 
-function saveDb(){
+function getActiveCloudUrl(){
+ return String(db.gasUrl || DEFAULT_CLOUD_URL || '').trim();
+}
+
+function getShareableInviteLink(){
+ const base = window.location.origin + window.location.pathname;
+ const url = getActiveCloudUrl();
+ return url ? `${base}?cloud=${encodeURIComponent(url)}` : base;
+}
+
+/* Simpan lokal + otomatis kirim ke Cloud setiap ada perubahan */
+function saveDb(skipCloudPush = false){
  ensureAdminAccount(db);
- try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast('⚠️ Penyimpanan browser penuh, gunakan file ukuran lebih kecil.'); }
+ if(!skipCloudPush) db.updatedAt = Date.now();
+ try {
+  localStorage.setItem(KEY, JSON.stringify(db));
+  if(db.gasUrl) localStorage.setItem(CLOUD_URL_KEY, db.gasUrl);
+ } catch(e){
+  toast('⚠️ Ukuran file terlalu besar untuk memori browser.');
+ }
  applyThemeAndBg();
+ if(!skipCloudPush && getActiveCloudUrl()){
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => pushToCloudSilent(), 450);
+ }
+}
+
+async function pushToCloudSilent(manual = false){
+ const url = getActiveCloudUrl();
+ if(!url) return;
+ isPushing = true;
+ syncState = 'syncing';
+ updateSyncIndicator();
+ try {
+  const res = await fetch(url, {
+   method: 'POST',
+   headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+   body: JSON.stringify({ action: 'saveAll', payload: db })
+  });
+  const json = await res.json().catch(() => ({ ok: true }));
+  if(json && json.error) throw new Error(json.error);
+  db.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){}
+  syncState = 'ready';
+  if(manual) toast('✅ Semua perubahan berhasil disinkronkan ke server!');
+ } catch(err){
+  syncState = 'error';
+  if(manual) toast('⚠️ Gagal mengirim ke Cloud: ' + err.message);
+ } finally {
+  isPushing = false;
+  updateSyncIndicator();
+ }
+}
+
+async function pullFromCloudSilent(manual = false){
+ const url = getActiveCloudUrl();
+ if(!url || isPushing) return;
+ const typing = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+ if(typing && !manual) return; // jangan ganggu saat pengguna sedang mengetik form
+
+ try {
+  if(manual){ syncState = 'syncing'; updateSyncIndicator(); }
+  const sep = url.includes('?') ? '&' : '?';
+  const res = await fetch(`${url}${sep}action=loadAll&t=${Date.now()}`, { cache: 'no-store' });
+  const remote = await res.json();
+  if(remote && Array.isArray(remote.users) && remote.users.length > 0){
+   const remoteTime = Number(remote.updatedAt || remote.serverUpdatedAt || 0);
+   const localTime = Number(db.updatedAt || 0);
+   if(manual || remoteTime > localTime || localTime <= 1){
+    const keepGas = url;
+    db = Object.assign(structuredClone(SEED), remote);
+    db.school = Object.assign(structuredClone(SEED.school), remote.school || {});
+    db.customization = Object.assign(structuredClone(SEED.customization), remote.customization || {});
+    db.gasUrl = keepGas;
+    db.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+    ensureAdminAccount(db);
+    if(currentUser){
+     currentUser = db.users.find(u => u.id === currentUser.id) || currentUser;
+    }
+    saveDb(true);
+    syncState = 'ready';
+    render();
+    if(manual) toast('✅ Data terbaru berhasil ditarik dari Cloud!');
+    return;
+   }
+   /* Jika Cloud masih kosong/baru dibuat, dorong data lokal kita ke Cloud */
+  } else if(remote && !remote.users && !remote.error){
+   await pushToCloudSilent(false);
+  }
+  syncState = 'ready';
+  updateSyncIndicator();
+ } catch(err){
+  syncState = 'error';
+  updateSyncIndicator();
+  if(manual) toast('⚠️ Tidak dapat memuat dari Cloud. Pastikan akses Web App di-set Anyone.');
+ }
+}
+
+function updateSyncIndicator(){
+ const pill = document.getElementById('topSyncPill');
+ if(!pill) return;
+ const url = getActiveCloudUrl();
+ if(!url){
+  pill.className = 'sync-pill warn';
+  pill.textContent = '🟠 Mode Lokal (Klik untuk Hubungkan Cloud)';
+ } else if(syncState === 'syncing'){
+  pill.className = 'sync-pill syncing';
+  pill.textContent = '🔄 Menyinkronkan Real-Time...';
+ } else if(syncState === 'error'){
+  pill.className = 'sync-pill warn';
+  pill.textContent = '⚠️ Gangguan Koneksi Cloud';
+ } else {
+  pill.className = 'sync-pill';
+  pill.textContent = '🟢 Real-Time Cloud Aktif' + (db.lastSyncAt ? ` (${db.lastSyncAt})` : '');
+ }
 }
 
 function resetAdminDefault(){
  ensureAdminAccount(db);
  const existing = db.users.find(u => u.username.toLowerCase() === 'admin');
- if(existing){
-  existing.password = 'admin123';
-  existing.role = 'Admin';
- } else {
-  db.users.unshift(structuredClone(DEFAULT_ADMIN));
- }
+ if(existing){ existing.password = 'admin123'; existing.role = 'Admin'; }
+ else db.users.unshift(structuredClone(DEFAULT_ADMIN));
  saveDb();
- toast('✅ Akun Admin berhasil dipulihkan! Silakan login: admin / admin123');
+ toast('✅ Akun Admin dipulihkan! Login: admin / admin123');
  render();
 }
 
@@ -331,8 +469,7 @@ function applyThemeAndBg(){
  if(c.bgMode === 'custom' && c.bgFileUrl){
   document.body.classList.add('has-custom-bg');
   if((c.bgFileType || '').startsWith('video/') && vid){
-   vid.src = c.bgFileUrl;
-   vid.classList.remove('hidden');
+   vid.src = c.bgFileUrl; vid.classList.remove('hidden');
   } else {
    document.body.style.backgroundImage = `url("${c.bgFileUrl}")`;
   }
@@ -343,10 +480,10 @@ function applyThemeAndBg(){
  }
 }
 
-function readFileAsDataURL(file, maxMb = 8){
+function readFileAsDataURL(file, maxMb = 4){
  return new Promise((resolve, reject) => {
   if(!file) return resolve('');
-  if(file.size > maxMb * 1024 * 1024) return reject(new Error(`Ukuran file melebihi ${maxMb} MB`));
+  if(file.size > maxMb * 1024 * 1024) return reject(new Error(`Ukuran file maksimal ${maxMb} MB agar cepat tersinkron ke semua HP.`));
   const r = new FileReader();
   r.onload = () => resolve(String(r.result || ''));
   r.onerror = () => reject(new Error('Gagal membaca file'));
@@ -354,9 +491,9 @@ function readFileAsDataURL(file, maxMb = 8){
  });
 }
 
-/* ================= SUARA & AUDIO GAME EDUKASI ================= */
-let voiceOn = true;
-let audioCtx = null;
+/* ================= AUDIO & 6 GAME EDUKASI ================= */
+let voiceOn = true, audioCtx = null, activeGameId = '', gState = {};
+
 function playTone(type='win'){
  try {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -385,17 +522,12 @@ function speak(txt){
   window.speechSynthesis.speak(u);
  } catch(e){}
 }
-
 function addGameStar(pts = 1){
  if(!currentUser) return;
  db.gameStars = db.gameStars || {};
  db.gameStars[currentUser.id] = (db.gameStars[currentUser.id] || 0) + pts;
  saveDb();
 }
-
-/* ================= STATE GAME EDUKASI (6 GAME ANAK TK) ================= */
-let activeGameId = '';
-let gState = {};
 
 const SENSE_QUESTIONS = [
  { q:'Melihat pelangi yang indah di langit memakai...', icon:'🌈', ans:'👁️ Mata', opts:['👁️ Mata','👂 Telinga','👃 Hidung','👅 Lidah'] },
@@ -404,14 +536,12 @@ const SENSE_QUESTIONS = [
  { q:'Merasakan manisnya madu dan jeruk memakai...', icon:'🍊', ans:'👅 Lidah', opts:['👅 Lidah','👃 Hidung','✋ Kulit','👂 Telinga'] },
  { q:'Meraba lembutnya bulu kucing yang halus memakai...', icon:'🐱', ans:'✋ Kulit', opts:['✋ Kulit','👁️ Mata','👅 Lidah','👃 Hidung'] }
 ];
-
 const MAGIC_WORDS = [
  { q:'Saat meminta bantuan Bunda mengambilkan buku, ucapkan...', icon:'📚', ans:'🙏 Tolong', opts:['🙏 Tolong','💛 Maaf','🌟 Terima Kasih','🙋 Permisi'] },
  { q:'Saat diberi hadiah atau makanan oleh teman, ucapkan...', icon:'🎁', ans:'🌟 Terima Kasih', opts:['🌟 Terima Kasih','💛 Maaf','🙏 Tolong','🙋 Permisi'] },
  { q:'Saat tidak sengaja menjatuhkan mainan teman, ucapkan...', icon:'🧸', ans:'💛 Maaf', opts:['💛 Maaf','🌟 Terima Kasih','🙋 Permisi','🙏 Tolong'] },
  { q:'Saat berjalan melewati guru atau orang tua yang duduk, ucapkan...', icon:'🚶', ans:'🙋 Permisi', opts:['🙋 Permisi','🙏 Tolong','💛 Maaf','🌟 Terima Kasih'] }
 ];
-
 const SORT_ITEMS = [
  { name:'Boneka Beruang', icon:'🧸', bin:'🧺 Kotak Mainan', opts:['🧺 Kotak Mainan','🟢 Sampah Organik','🟡 Sampah Plastik'] },
  { name:'Kulit Pisang', icon:'🍌', bin:'🟢 Sampah Organik', opts:['🧺 Kotak Mainan','🟢 Sampah Organik','🟡 Sampah Plastik'] },
@@ -421,8 +551,7 @@ const SORT_ITEMS = [
 ];
 
 function startKidGame(id){
- activeGameId = id;
- playTone('tap');
+ activeGameId = id; playTone('tap');
  if(id === 'count') nextCountRound();
  else if(id === 'trace'){ gState = { chars:['A','B','C','I','U','1','2','3','4','5'], idx:0, color:'#059669' }; render(); setTimeout(initTraceCanvas, 40); speak('Ayo tebalkan huruf dan angka mengikuti garis!'); return; }
  else if(id === 'senses'){ gState = { idx:0 }; speak(SENSE_QUESTIONS[0].q); }
@@ -431,12 +560,10 @@ function startKidGame(id){
  else if(id === 'memory'){
   const icons = ['🐱','🐰','🐼','🦁','🐸','🦋'];
   const deck = [...icons, ...icons].sort(() => Math.random() - 0.5).map((ic, i) => ({ i, ic, flipped:false, matched:false }));
-  gState = { deck, pick:[] };
-  speak('Cari dua kartu hewan yang kembar!');
+  gState = { deck, pick:[] }; speak('Cari dua kartu hewan yang kembar!');
  }
  render();
 }
-
 function nextCountRound(){
  const items = [['🍎','Apel'],['🍓','Stroberi'],['🐣','Anak Ayam'],['🐰','Kelinci'],['🍌','Pisang'],['⭐','Bintang']];
  const pick = items[Math.floor(Math.random() * items.length)];
@@ -446,7 +573,6 @@ function nextCountRound(){
  gState = { emoji:pick[0], label:pick[1], ans:n, opts:[...set].sort((a,b)=>a-b) };
  speak(`Ada berapa ${pick[1]}? Ayo kita hitung!`);
 }
-
 function initTraceCanvas(){
  const cv = document.getElementById('traceCanvas');
  if(!cv) return;
@@ -454,59 +580,17 @@ function initTraceCanvas(){
  const ch = gState.chars[gState.idx] || 'A';
  ctx.clearRect(0, 0, cv.width, cv.height);
  ctx.font = '700 185px Fredoka, sans-serif';
- ctx.textAlign = 'center';
- ctx.textBaseline = 'middle';
- ctx.strokeStyle = '#cbd5e1';
- ctx.lineWidth = 5;
- ctx.setLineDash([10, 10]);
- ctx.strokeText(ch, cv.width/2, cv.height/2 + 8);
- ctx.setLineDash([]);
-
+ ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 5; ctx.setLineDash([10, 10]);
+ ctx.strokeText(ch, cv.width/2, cv.height/2 + 8); ctx.setLineDash([]);
  let drawing = false;
- const pos = e => {
-  const r = cv.getBoundingClientRect();
-  const pt = e.touches ? e.touches[0] : e;
-  return { x:(pt.clientX - r.left)*(cv.width/r.width), y:(pt.clientY - r.top)*(cv.height/r.height) };
- };
+ const pos = e => { const r = cv.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e; return { x:(pt.clientX - r.left)*(cv.width/r.width), y:(pt.clientY - r.top)*(cv.height/r.height) }; };
  cv.onpointerdown = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
- cv.onpointermove = e => {
-  if(!drawing) return;
-  const p = pos(e);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 18;
-  ctx.strokeStyle = gState.color || '#059669';
-  ctx.lineTo(p.x, p.y); ctx.stroke();
- };
+ cv.onpointermove = e => { if(!drawing) return; const p = pos(e); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 18; ctx.strokeStyle = gState.color || '#059669'; ctx.lineTo(p.x, p.y); ctx.stroke(); };
  window.onpointerup = () => { drawing = false; };
 }
 
-/* ================= CLOUD SYNC GOOGLE APPS SCRIPT ================= */
-async function syncWithCloud(mode = 'pull'){
- if(!db.gasUrl){ toast('ℹ️ Masukkan URL Web App Google Apps Script (/exec) di Pengaturan Cloud terlebih dahulu.'); return; }
- try {
-  toast('⏳ Menghubungkan ke Cloud...');
-  if(mode === 'push'){
-   await fetch(db.gasUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'saveAll', payload:db }) });
-   db.lastSyncAt = new Date().toLocaleString('id-ID');
-   saveDb();
-   toast('✅ Data berhasil dikirim ke Cloud!');
-  } else {
-   const res = await fetch(db.gasUrl + (db.gasUrl.includes('?') ? '&' : '?') + 'action=loadAll');
-   const json = await res.json();
-   if(json && json.users){
-    db = Object.assign(db, json);
-    ensureAdminAccount(db);
-    db.lastSyncAt = new Date().toLocaleString('id-ID');
-    saveDb();
-    toast('✅ Data terbaru berhasil dimuat dari Cloud!');
-   }
-  }
-  render();
- } catch(err){
-  toast('⚠️ Gagal terhubung ke URL Cloud: ' + err.message);
- }
-}
-
-/* ================= RENDER HALAMAN LOGIN ================= */
+/* ================= HALAMAN LOGIN ================= */
 function cleanPhoneForWa(p){
  let d = String(p || '').replace(/\D/g, '');
  if(d.startsWith('0')) d = '62' + d.slice(1);
@@ -516,6 +600,7 @@ function cleanPhoneForWa(p){
 function renderLogin(){
  const s = db.school;
  const waLink = `https://wa.me/${cleanPhoneForWa(s.adminPhone)}?text=${encodeURIComponent('Assalamualaikum Admin ' + s.name + ', saya butuh bantuan akun login LMS.')}`;
+ const cloudActive = Boolean(getActiveCloudUrl());
  return `
  <div class="login">
   <section class="loginhero">
@@ -526,9 +611,9 @@ function renderLogin(){
    <h1>Belajar Ceria, Bermain Edukatif, dan Raih Bintang Prestasimu!</h1>
    <p>${esc(s.tagline)}</p>
    <div class="row" style="margin-top:20px">
-    <span class="badge bsb">🎮 6 Game Interaktif Anak TK</span>
-    <span class="badge bsh">📚 Materi & Tugas Multimedia</span>
-    <span class="badge mb">⭐ Rapor & Portofolio PAUD</span>
+    <span class="badge ${cloudActive ? 'bsb' : 'mb'}">${cloudActive ? '🟢 Terhubung Server Sekolah' : '🟠 Mode Perangkat Lokal'}</span>
+    <span class="badge bsh">🎮 6 Game Edukasi</span>
+    <span class="badge mb">⭐ Rapor & Tugas Online</span>
    </div>
   </section>
   <section class="loginbox">
@@ -565,7 +650,6 @@ function renderLogin(){
  </div>`;
 }
 
-/* ================= MENU BERDASARKAN PERAN ================= */
 function getMenusForRole(role){
  if(role === 'Admin') return [
   ['Beranda','🏠'],['Game Edukasi','🎮'],['Profil sekolah','🏫'],['Pengguna','👨‍👩‍👧‍👦'],
@@ -585,13 +669,24 @@ function getMenusForRole(role){
  ];
 }
 
-/* ================= KOMPONEN KONTEN MENU ================= */
+/* ================= KOMPONEN HALAMAN ================= */
 function renderBeranda(){
  const u = currentUser;
  const myStars = (db.gameStars && db.gameStars[u.id]) || 0;
  const siswaCount = db.users.filter(x => x.role === 'Siswa').length;
  const guruCount = db.users.filter(x => x.role === 'Guru').length;
+ const cloudConnected = Boolean(getActiveCloudUrl());
  return `
+  ${!cloudConnected && u.role === 'Admin' ? `
+   <div class="notice">
+    <b>⚠️ Sinkronisasi Antar-Perangkat Belum Aktif!</b> Agar perubahan tampil *real-time* di HP Guru & Orang Tua saat link dibagikan, buka menu <b>⚙️ Pengaturan → ☁️ Cloud Real-Time</b> dan tempelkan URL Google Apps Script Anda.
+    <button class="btn primary small" style="margin-left:8px" id="btnQuickCloudSetup">Atur Sekarang ⚡</button>
+   </div>` : ''}
+  ${cloudConnected && u.role === 'Admin' ? `
+   <div class="notice ok" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div><b>🟢 Server Real-Time Aktif!</b> Gunakan tombol di samping untuk membagikan link ke WhatsApp Guru & Orang Tua agar otomatis tersambung ke server yang sama.</div>
+    <button class="btn primary small" id="btnCopyShareLink">🔗 Salin Link Undangan Sekolah</button>
+   </div>` : ''}
   <div class="welcome">
    <span class="pill">✨ ${esc(u.role.toUpperCase())} • TAHUN AJARAN ${esc(db.year)}</span>
    <h1>Halo, ${esc(u.name)}! Senang bertemu kembali hari ini 🌻</h1>
@@ -604,22 +699,10 @@ function renderBeranda(){
    <div class="stat"><div class="staticon" style="background:#fefce8">⭐</div><div><strong>${myStars}</strong><span>Bintang Game Saya</span></div></div>
   </div>
   <div class="features">
-   <div class="feature">
-    <div><div class="ico">🎮</div><h3>6 Game Edukasi Anak TK</h3><p>Berhitung, menebalkan huruf, 5 panca indra, 4 kata ajaib, pilah sampah, dan kartu memori hewan.</p></div>
-    <button class="btn primary small" data-goto="Game Edukasi">Main Sekarang 🚀</button>
-   </div>
-   <div class="feature">
-    <div><div class="ico">🎬</div><h3>Bahan Ajar Multimedia</h3><p>Akses video MP4, YouTube, PDF, DOCX, gambar ilustrasi, dan tautan belajar interaktif.</p></div>
-    <button class="btn small" data-goto="Bahan ajar">Buka Materi</button>
-   </div>
-   <div class="feature">
-    <div><div class="ico">📝</div><h3>Tugas & Karya Anak</h3><p>Kirim foto, video, atau dokumen tugas anak dan lihat nilai bintang secara langsung.</p></div>
-    <button class="btn small" data-goto="Tugas">Lihat Tugas</button>
-   </div>
-   <div class="feature">
-    <div><div class="ico">📊</div><h3>Rapor & Perkembangan</h3><p>Rekap capaian 8 aspek perkembangan PAUD lengkap dengan catatan guru.</p></div>
-    <button class="btn small" data-goto="Rapor PAUD">Buka Rapor</button>
-   </div>
+   <div class="feature"><div><div class="ico">🎮</div><h3>6 Game Edukasi Anak TK</h3><p>Berhitung, menebalkan huruf, 5 panca indra, 4 kata ajaib, pilah sampah, dan kartu memori.</p></div><button class="btn primary small" data-goto="Game Edukasi">Main Sekarang 🚀</button></div>
+   <div class="feature"><div><div class="ico">🎬</div><h3>Bahan Ajar Multimedia</h3><p>Video MP4, YouTube, PDF, DOCX, gambar ilustrasi, dan tautan belajar interaktif.</p></div><button class="btn small" data-goto="Bahan ajar">Buka Materi</button></div>
+   <div class="feature"><div><div class="ico">📝</div><h3>Tugas & Karya Anak</h3><p>Kirim foto, video, atau dokumen tugas anak dan lihat nilai bintang secara langsung.</p></div><button class="btn small" data-goto="Tugas">Lihat Tugas</button></div>
+   <div class="feature"><div><div class="ico">📊</div><h3>Rapor & Perkembangan</h3><p>Rekap capaian 8 aspek perkembangan PAUD lengkap dengan catatan guru.</p></div><button class="btn small" data-goto="Rapor PAUD">Buka Rapor</button></div>
   </div>`;
 }
 
@@ -643,88 +726,29 @@ function renderGames(){
     </div>
    </div>
    <div class="features">
-    ${list.map(g => `
-     <div class="feature">
-      <div><div class="ico">${g[1]}</div><h3>${g[2]}</h3><p>${g[3]}</p></div>
-      <button class="btn primary" data-startgame="${g[0]}">Mulai Bermain ▶️</button>
-     </div>`).join('')}
+    ${list.map(g => `<div class="feature"><div><div class="ico">${g[1]}</div><h3>${g[2]}</h3><p>${g[3]}</p></div><button class="btn primary" data-startgame="${g[0]}">Mulai Bermain ▶️</button></div>`).join('')}
    </div>`;
  }
 
  let body = '';
  if(activeGameId === 'count'){
-  body = `
-   <h2>🍎 Ada berapa ${esc(gState.label)} di bawah ini?</h2>
-   <div class="game-arena-box">
-    <div>${Array(gState.ans).fill(`<span class="emoji-bounce">${gState.emoji}</span>`).join('')}</div>
-    <div class="kid-choices">
-     ${gState.opts.map(n => `<button class="kid-btn" data-countans="${n}">${n}</button>`).join('')}
-    </div>
-   </div>`;
+  body = `<h2>🍎 Ada berapa ${esc(gState.label)} di bawah ini?</h2><div class="game-arena-box"><div>${Array(gState.ans).fill(`<span class="emoji-bounce">${gState.emoji}</span>`).join('')}</div><div class="kid-choices">${gState.opts.map(n => `<button class="kid-btn" data-countans="${n}">${n}</button>`).join('')}</div></div>`;
  } else if(activeGameId === 'trace'){
   const colors = ['#059669','#2563eb','#e11d48','#f97316','#7c3aed'];
-  body = `
-   <h2>✏️ Tebalkan Huruf / Angka: <span style="color:var(--primary)">${gState.chars[gState.idx]}</span></h2>
-   <div class="game-arena-box">
-    <canvas id="traceCanvas" class="trace-canvas" width="320" height="250"></canvas>
-    <div class="row" style="justify-content:center;margin-top:12px">
-     ${colors.map(c => `<button type="button" data-tracecolor="${c}" style="width:32px;height:32px;border-radius:50%;background:${c};border:3px solid ${gState.color===c?'#1e293b':'#fff'}"></button>`).join('')}
-     <button class="btn small" id="btnTraceClear">🔄 Hapus</button>
-     <button class="btn primary small" id="btnTraceDone">✅ Selesai & Lanjut (+1 ⭐)</button>
-    </div>
-   </div>`;
+  body = `<h2>✏️ Tebalkan Huruf / Angka: <span style="color:var(--primary)">${gState.chars[gState.idx]}</span></h2><div class="game-arena-box"><canvas id="traceCanvas" class="trace-canvas" width="320" height="250"></canvas><div class="row" style="justify-content:center;margin-top:12px">${colors.map(c => `<button type="button" data-tracecolor="${c}" style="width:32px;height:32px;border-radius:50%;background:${c};border:3px solid ${gState.color===c?'#1e293b':'#fff'}"></button>`).join('')}<button class="btn small" id="btnTraceClear">🔄 Hapus</button><button class="btn primary small" id="btnTraceDone">✅ Selesai & Lanjut (+1 ⭐)</button></div></div>`;
  } else if(activeGameId === 'senses'){
   const q = SENSE_QUESTIONS[gState.idx % SENSE_QUESTIONS.length];
-  body = `
-   <h2>👁️ Petualangan 5 Panca Indra</h2>
-   <div class="game-arena-box">
-    <div class="emoji-bounce">${q.icon}</div>
-    <h3>${esc(q.q)}</h3>
-    <div class="kid-choices">
-     ${q.opts.map(o => `<button class="kid-btn" data-quizans="${esc(o)}" data-quizright="${esc(q.ans)}" data-quiztype="senses">${esc(o)}</button>`).join('')}
-    </div>
-   </div>`;
+  body = `<h2>👁️ Petualangan 5 Panca Indra</h2><div class="game-arena-box"><div class="emoji-bounce">${q.icon}</div><h3>${esc(q.q)}</h3><div class="kid-choices">${q.opts.map(o => `<button class="kid-btn" data-quizans="${esc(o)}" data-quizright="${esc(q.ans)}" data-quiztype="senses">${esc(o)}</button>`).join('')}</div></div>`;
  } else if(activeGameId === 'magic'){
   const q = MAGIC_WORDS[gState.idx % MAGIC_WORDS.length];
-  body = `
-   <h2>💝 Petualangan 4 Kata Ajaib</h2>
-   <div class="game-arena-box">
-    <div class="emoji-bounce">${q.icon}</div>
-    <h3>${esc(q.q)}</h3>
-    <div class="kid-choices">
-     ${q.opts.map(o => `<button class="kid-btn" data-quizans="${esc(o)}" data-quizright="${esc(q.ans)}" data-quiztype="magic">${esc(o)}</button>`).join('')}
-    </div>
-   </div>`;
+  body = `<h2>💝 Petualangan 4 Kata Ajaib</h2><div class="game-arena-box"><div class="emoji-bounce">${q.icon}</div><h3>${esc(q.q)}</h3><div class="kid-choices">${q.opts.map(o => `<button class="kid-btn" data-quizans="${esc(o)}" data-quizright="${esc(q.ans)}" data-quiztype="magic">${esc(o)}</button>`).join('')}</div></div>`;
  } else if(activeGameId === 'clean'){
   const q = SORT_ITEMS[gState.idx % SORT_ITEMS.length];
-  body = `
-   <h2>🧺 Ayo Rapikan & Pilah: ${esc(q.name)}</h2>
-   <div class="game-arena-box">
-    <div class="emoji-bounce">${q.icon}</div>
-    <h3>Masukkan ke mana ya?</h3>
-    <div class="kid-choices">
-     ${q.opts.map(o => `<button class="kid-btn" data-quizans="${esc(o)}" data-quizright="${esc(q.bin)}" data-quiztype="clean">${esc(o)}</button>`).join('')}
-    </div>
-   </div>`;
+  body = `<h2>🧺 Ayo Rapikan & Pilah: ${esc(q.name)}</h2><div class="game-arena-box"><div class="emoji-bounce">${q.icon}</div><h3>Masukkan ke mana ya?</h3><div class="kid-choices">${q.opts.map(o => `<button class="kid-btn" data-quizans="${esc(o)}" data-quizright="${esc(q.bin)}" data-quiztype="clean">${esc(o)}</button>`).join('')}</div></div>`;
  } else if(activeGameId === 'memory'){
-  body = `
-   <h2>🐼 Cari Pasangan Hewan yang Sama!</h2>
-   <div class="mem-grid">
-    ${gState.deck.map(c => `<button class="mem-card ${c.flipped||c.matched?'flipped':''} ${c.matched?'matched':''}" data-memidx="${c.i}">${c.flipped||c.matched ? c.ic : '❓'}</button>`).join('')}
-   </div>`;
+  body = `<h2>🐼 Cari Pasangan Hewan yang Sama!</h2><div class="mem-grid">${gState.deck.map(c => `<button class="mem-card ${c.flipped||c.matched?'flipped':''} ${c.matched?'matched':''}" data-memidx="${c.i}">${c.flipped||c.matched ? c.ic : '❓'}</button>`).join('')}</div>`;
  }
-
- return `
-  <div class="game-stage">
-   <div class="row" style="justify-content:space-between;margin-bottom:10px">
-    <button class="btn small" id="btnBackGames">⬅️ Pilih Game Lain</button>
-    <div class="row">
-     <span class="badge mb" style="font-size:15px;padding:7px 14px">⭐ Bintang: ${stars}</span>
-     <button class="btn small" id="btnToggleVoice">${voiceOn ? '🔊 Suara' : '🔇 Bisu'}</button>
-    </div>
-   </div>
-   ${body}
-  </div>`;
+ return `<div class="game-stage"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn small" id="btnBackGames">⬅️ Pilih Game Lain</button><div class="row"><span class="badge mb" style="font-size:15px;padding:7px 14px">⭐ Bintang: ${stars}</span><button class="btn small" id="btnToggleVoice">${voiceOn ? '🔊 Suara' : '🔇 Bisu'}</button></div></div>${body}</div>`;
 }
 
 function renderProfilSekolah(){
@@ -746,7 +770,10 @@ function renderProfilSekolah(){
 function renderPengguna(){
  if(currentUser.role !== 'Admin') return `<div class="notice">Hanya Admin yang dapat mengelola akun pengguna.</div>`;
  return `
-  <div class="pagehead"><div><h1>👨‍👩‍👧‍👦 Manajemen Pengguna</h1><p>Kelola akun Admin, Guru, dan Siswa/Orang Tua.</p></div></div>
+  <div class="pagehead">
+   <div><h1>👨‍👩‍👧‍👦 Manajemen Pengguna</h1><p>Setiap akun yang dibuat otomatis tersinkron ke Cloud agar bisa dipakai login di HP masing-masing.</p></div>
+   <button class="btn primary small" id="btnCopyShareLink">🔗 Salin Link Login Sekolah</button>
+  </div>
   <div class="card">
    <h2>➕ Tambah Akun Pengguna Baru</h2>
    <form id="formAddUser" class="grid2">
@@ -756,7 +783,7 @@ function renderPengguna(){
     <div class="field"><label>Kata Sandi</label><input name="password" required placeholder="Minimal 4 karakter"></div>
     <div class="field"><label>Nama Orang Tua / Wali (khusus Siswa)</label><input name="parentName" placeholder="Contoh: Bunda Budi"></div>
     <div class="field"><label>Nomor WhatsApp</label><input name="phone" placeholder="0812xxxx"></div>
-    <div><button class="btn primary" type="submit">Simpan Akun Baru</button></div>
+    <div><button class="btn primary" type="submit">Simpan & Sinkronkan Akun</button></div>
    </form>
   </div>
   <div class="card tablewrap">
@@ -794,11 +821,7 @@ function renderPelajaran(){
    </form>
   </div>` : ''}
   <div class="features">
-   ${db.lessons.map(l => `
-    <div class="feature">
-     <div><div class="ico">${esc(l.emoji)}</div><span class="badge bsh">${esc(l.code)}</span><h3>${esc(l.title)}</h3><p>${esc(l.desc)}</p></div>
-     ${canEdit ? `<button class="btn danger small" data-dellesson="${esc(l.id)}">Hapus</button>` : ''}
-    </div>`).join('')}
+   ${db.lessons.map(l => `<div class="feature"><div><div class="ico">${esc(l.emoji)}</div><span class="badge bsh">${esc(l.code)}</span><h3>${esc(l.title)}</h3><p>${esc(l.desc)}</p></div>${canEdit ? `<button class="btn danger small" data-dellesson="${esc(l.id)}">Hapus</button>` : ''}</div>`).join('')}
   </div>`;
 }
 
@@ -825,19 +848,14 @@ function renderBahanAjar(){
   }
   previewHtml = `
    <div class="card" style="border:2px solid var(--primary)">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-     <h2 style="margin:0">👁️ ${esc(m.title)}</h2>
-     <button class="btn small" id="btnCloseMatPreview">✖ Tutup Pratinjau</button>
-    </div>
-    <p>${esc(m.description)}</p>
-    ${media}
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">👁️ ${esc(m.title)}</h2><button class="btn small" id="btnCloseMatPreview">✖ Tutup Pratinjau</button></div>
+    <p>${esc(m.description)}</p>${media}
     <div class="row" style="margin-top:12px">
      ${m.fileData ? `<a class="btn primary small" href="${esc(m.fileData)}" download="${esc(m.fileName || m.title)}">⬇️ Unduh Berkas (${esc(m.fileName || m.format)})</a>` : ''}
      ${m.sourceUrl ? `<a class="btn blue small" href="${esc(m.sourceUrl)}" target="_blank" rel="noopener">🌐 Buka Tautan Sumber</a>` : ''}
     </div>
    </div>`;
  }
-
  return `
   <div class="pagehead"><div><h1>🎬 Bahan Ajar Multimedia</h1><p>Mendukung DOCX, PDF, JPEG, PNG, MP4, YouTube, dan Tautan URL.</p></div></div>
   ${previewHtml}
@@ -848,31 +866,16 @@ function renderBahanAjar(){
     <div class="grid2">
      <div class="field"><label>Judul Materi</label><input name="title" required placeholder="Contoh: Mengenal Huruf Vokal A-I-U-E-O"></div>
      <div class="field"><label>Aspek Pelajaran</label><select name="subject">${db.lessons.map(l => `<option>${esc(l.title)}</option>`).join('')}</select></div>
-     <div class="field"><label>Format Media</label>
-      <select name="format"><option value="PDF">PDF</option><option value="DOCX">DOCX</option><option value="JPEG">JPEG</option><option value="PNG">PNG</option><option value="MP4">Video MP4</option><option value="YOUTUBE">YouTube</option><option value="URL">Tautan Website (URL)</option></select>
-     </div>
-     <div class="field"><label>Link YouTube / URL Eksternal (opsional jika upload file)</label><input name="sourceUrl" placeholder="https://..."></div>
+     <div class="field"><label>Format Media</label><select name="format"><option value="PDF">PDF</option><option value="DOCX">DOCX</option><option value="JPEG">JPEG</option><option value="PNG">PNG</option><option value="MP4">Video MP4</option><option value="YOUTUBE">YouTube</option><option value="URL">Tautan Website (URL)</option></select></div>
+     <div class="field"><label>Link YouTube / URL Eksternal / Google Drive</label><input name="sourceUrl" placeholder="https://..."></div>
     </div>
-    <div class="field"><label>Unggah File dari Perangkat (DOCX / PDF / Foto / MP4)</label><input type="file" id="matFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4,image/*,video/mp4"></div>
+    <div class="field"><label>Unggah File dari Perangkat (Maks 4 MB untuk sinkron cepat)</label><input type="file" id="matFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4,image/*,video/mp4"></div>
     <div class="field"><label>Keterangan Materi</label><textarea name="description" placeholder="Petunjuk belajar untuk anak & orang tua..."></textarea></div>
     <button class="btn primary" type="submit">Simpan Bahan Ajar</button>
    </form>
   </div>` : ''}
   <div class="features">
-   ${db.materials.map(m => `
-    <div class="feature">
-     <div>
-      <span class="fmt-tag">${esc(m.format)}</span>
-      <h3>${esc(m.title)}</h3>
-      <small style="color:var(--primary);font-weight:700">${esc(m.subject)}</small>
-      <p style="margin-top:6px">${esc(m.description)}</p>
-     </div>
-     <div class="row">
-      <button class="btn primary small" data-openmat="${esc(m.id)}">👁️ Buka Materi</button>
-      ${m.fileData ? `<a class="btn small" href="${esc(m.fileData)}" download="${esc(m.fileName || m.title)}">⬇️ Unduh</a>` : ''}
-      ${canEdit ? `<button class="btn danger small" data-delmat="${esc(m.id)}">Hapus</button>` : ''}
-     </div>
-    </div>`).join('')}
+   ${db.materials.map(m => `<div class="feature"><div><span class="fmt-tag">${esc(m.format)}</span><h3>${esc(m.title)}</h3><small style="color:var(--primary);font-weight:700">${esc(m.subject)}</small><p style="margin-top:6px">${esc(m.description)}</p></div><div class="row"><button class="btn primary small" data-openmat="${esc(m.id)}">👁️ Buka Materi</button>${m.fileData ? `<a class="btn small" href="${esc(m.fileData)}" download="${esc(m.fileName || m.title)}">⬇️ Unduh</a>` : ''}${canEdit ? `<button class="btn danger small" data-delmat="${esc(m.id)}">Hapus</button>` : ''}</div></div>`).join('')}
   </div>`;
 }
 
@@ -888,41 +891,28 @@ function renderTugas(){
      <div class="field"><label>Judul Tugas</label><input name="title" required placeholder="Contoh: Mewarnai Gambar Rumahku"></div>
      <div class="field"><label>Pelajaran</label><select name="subject">${db.lessons.map(l => `<option>${esc(l.title)}</option>`).join('')}</select></div>
      <div class="field"><label>Batas Waktu</label><input type="date" name="due" required></div>
-     <div class="field"><label>Lampiran Lembar Kerja / Contoh dari Guru (Semua Format)</label><input type="file" id="taskAttachInput"></div>
+     <div class="field"><label>Lampiran Lembar Kerja / Contoh dari Guru</label><input type="file" id="taskAttachInput"></div>
     </div>
     <div class="field"><label>Petunjuk Kegiatan</label><textarea name="description" required placeholder="Tuliskan langkah kegiatan yang ramah anak & orang tua..."></textarea></div>
     <button class="btn primary" type="submit">Terbitkan Tugas</button>
    </form>
   </div>` : ''}
-
   ${db.tasks.map(t => {
    const mySub = db.submissions.find(s => s.taskId === t.id && s.studentId === currentUser.id);
    const allSubs = db.submissions.filter(s => s.taskId === t.id);
    return `
     <div class="card">
-     <div class="row" style="justify-content:space-between">
-      <div><span class="badge bsh">${esc(t.subject)}</span> <span class="badge">📅 Tenggat: ${esc(t.due)}</span></div>
-      ${!isSiswa ? `<button class="btn danger small" data-deltask="${esc(t.id)}">Hapus Tugas</button>` : ''}
-     </div>
-     <h2 style="margin-top:8px">${esc(t.title)}</h2>
-     <p>${esc(t.description)}</p>
+     <div class="row" style="justify-content:space-between"><div><span class="badge bsh">${esc(t.subject)}</span> <span class="badge">📅 Tenggat: ${esc(t.due)}</span></div>${!isSiswa ? `<button class="btn danger small" data-deltask="${esc(t.id)}">Hapus Tugas</button>` : ''}</div>
+     <h2 style="margin-top:8px">${esc(t.title)}</h2><p>${esc(t.description)}</p>
      ${t.attachmentData ? `<p><a class="btn small" href="${esc(t.attachmentData)}" download="${esc(t.attachmentName || 'lampiran-tugas')}">📎 Unduh Lampiran Guru: ${esc(t.attachmentName)}</a></p>` : ''}
-
      ${isSiswa ? `
-      ${mySub ? `
-       <div class="notice ok">
-        <b>✅ Karya Sudah Dikirim (${esc(mySub.date)})</b>
-        <div>Catatan Siswa/Ortu: ${esc(mySub.answer)}</div>
-        ${mySub.fileUrl ? `<div style="margin-top:6px"><a class="btn small" href="${esc(mySub.fileUrl)}" download="${esc(mySub.fileName || 'karya-anak')}">📎 Lihat File Terkirim (${esc(mySub.fileName)})</a></div>` : ''}
-        ${mySub.grade ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #6ee7b7"><b>🌟 Nilai Guru: ${mySub.grade} (${esc(mySub.predicate)}) • ${'⭐'.repeat(mySub.stars || 5)}</b><div>"${esc(mySub.feedback)}" — <i>${esc(mySub.gradedBy || 'Guru')}</i></div></div>` : '<div style="margin-top:6px">⏳ Menunggu penilaian Ibu/Bapak Guru.</div>'}
-       </div>` : ''}
+      ${mySub ? `<div class="notice ok"><b>✅ Karya Sudah Dikirim (${esc(mySub.date)})</b><div>Catatan Siswa/Ortu: ${esc(mySub.answer)}</div>${mySub.fileUrl ? `<div style="margin-top:6px"><a class="btn small" href="${esc(mySub.fileUrl)}" download="${esc(mySub.fileName || 'karya-anak')}">📎 Lihat File Terkirim (${esc(mySub.fileName)})</a></div>` : ''}${mySub.grade ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #6ee7b7"><b>🌟 Nilai Guru: ${mySub.grade} (${esc(mySub.predicate)}) • ${'⭐'.repeat(mySub.stars || 5)}</b><div>"${esc(mySub.feedback)}" — <i>${esc(mySub.gradedBy || 'Guru')}</i></div></div>` : '<div style="margin-top:6px">⏳ Menunggu penilaian Ibu/Bapak Guru.</div>'}</div>` : ''}
       <form class="formSubmitTask" data-taskid="${esc(t.id)}" style="margin-top:10px;background:#f8fafc;padding:14px;border-radius:14px">
        <b>📤 ${mySub ? 'Perbarui Kiriman Tugas' : 'Kirim Hasil Karya Anak'}</b>
        <div class="field" style="margin-top:8px"><label>Cerita / Catatan Orang Tua</label><textarea name="answer" required placeholder="Ceritakan pengalaman anak mengerjakan tugas ini...">${esc(mySub ? mySub.answer : '')}</textarea></div>
        <div class="field"><label>Unggah Foto / Video / Dokumen Karya Anak</label><input type="file" name="subFile"></div>
        <button class="btn primary small" type="submit">Kirim Tugas 🚀</button>
-      </form>
-     ` : `<div class="badge mb">📥 ${allSubs.length} Siswa sudah mengumpulkan (nilai di menu Penilaian)</div>`}
+      </form>` : `<div class="badge mb">📥 ${allSubs.length} Siswa sudah mengumpulkan (nilai di menu Penilaian)</div>`}
     </div>`;
   }).join('')}`;
 }
@@ -931,28 +921,18 @@ function renderPenilaian(){
  const isSiswa = currentUser.role === 'Siswa';
  const list = isSiswa ? db.submissions.filter(s => s.studentId === currentUser.id) : db.submissions;
  return `
-  <div class="pagehead"><div><h1>⭐ ${isSiswa ? 'Nilai & Bintang Prestasiku' : 'Penilaian Karya Siswa'}</h1><p>umpan balik perkembangan tugas anak secara real-time.</p></div></div>
+  <div class="pagehead"><div><h1>⭐ ${isSiswa ? 'Nilai & Bintang Prestasiku' : 'Penilaian Karya Siswa'}</h1><p>Umpan balik perkembangan tugas anak secara real-time.</p></div></div>
   ${list.length === 0 ? `<div class="card"><p>Belum ada pengumpulan tugas.</p></div>` : list.map(s => {
    const task = db.tasks.find(t => t.id === s.taskId);
    return `
     <div class="card">
-     <div class="row" style="justify-content:space-between">
-      <b>👧 ${esc(s.studentName)} — <span style="color:var(--primary)">${esc(task ? task.title : 'Tugas')}</span></b>
-      <span class="badge">${esc(s.date)}</span>
-     </div>
+     <div class="row" style="justify-content:space-between"><b>👧 ${esc(s.studentName)} — <span style="color:var(--primary)">${esc(task ? task.title : 'Tugas')}</span></b><span class="badge">${esc(s.date)}</span></div>
      <p style="margin:8px 0">${esc(s.answer)}</p>
      ${s.fileUrl ? `<div style="margin-bottom:10px">${s.fileUrl.startsWith('data:image') ? `<img src="${esc(s.fileUrl)}" style="max-height:180px;border-radius:12px;display:block;margin-bottom:6px">` : ''}<a class="btn small" href="${esc(s.fileUrl)}" download="${esc(s.fileName || 'karya')}">📎 Unduh Berkas Karya (${esc(s.fileName || 'File')})</a></div>` : ''}
      ${isSiswa ? (s.grade ? `<div class="notice ok"><b>Nilai: ${s.grade} (${esc(s.predicate)}) • ${'⭐'.repeat(s.stars || 5)}</b><div>${esc(s.feedback)}</div></div>` : `<span class="badge">⏳ Belum dinilai</span>`) : `
       <form class="formGradeSub grid2" data-subid="${esc(s.id)}" style="background:#f8fafc;padding:12px;border-radius:14px">
        <div class="field"><label>Nilai Angka (0-100)</label><input type="number" name="grade" min="0" max="100" value="${s.grade || 95}" required></div>
-       <div class="field"><label>Bintang & Capaian PAUD</label>
-        <select name="predicate">
-         <option value="BSB" ${s.predicate==='BSB'?'selected':''}>BSB (Berkembang Sangat Baik - 5⭐)</option>
-         <option value="BSH" ${s.predicate==='BSH'?'selected':''}>BSH (Berkembang Sesuai Harapan - 4⭐)</option>
-         <option value="MB" ${s.predicate==='MB'?'selected':''}>MB (Mulai Berkembang - 3⭐)</option>
-         <option value="BB" ${s.predicate==='BB'?'selected':''}>BB (Belum Berkembang - 2⭐)</option>
-        </select>
-       </div>
+       <div class="field"><label>Bintang & Capaian PAUD</label><select name="predicate"><option value="BSB" ${s.predicate==='BSB'?'selected':''}>BSB (Berkembang Sangat Baik - 5⭐)</option><option value="BSH" ${s.predicate==='BSH'?'selected':''}>BSH (Berkembang Sesuai Harapan - 4⭐)</option><option value="MB" ${s.predicate==='MB'?'selected':''}>MB (Mulai Berkembang - 3⭐)</option><option value="BB" ${s.predicate==='BB'?'selected':''}>BB (Belum Berkembang - 2⭐)</option></select></div>
        <div class="field" style="grid-column:1/-1"><label>Catatan Apresiasi Guru</label><input name="feedback" value="${esc(s.feedback || 'Hebat sekali! Terus semangat belajar ya Nak ⭐')}" required></div>
        <div><button class="btn primary small" type="submit">💾 Simpan Penilaian</button></div>
       </form>`}
@@ -966,10 +946,7 @@ function renderRapor(){
  const list = isSiswa ? db.rapor.filter(r => r.studentId === currentUser.id) : db.rapor;
  const opts = ['BSB','BSH','MB','BB'].map(x => `<option value="${x}">${x}</option>`).join('');
  return `
-  <div class="pagehead">
-   <div><h1>📊 Rapor Perkembangan PAUD</h1><p>Rekap capaian 8 aspek perkembangan anak & catatan guru.</p></div>
-   <button class="btn sun small no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
-  </div>
+  <div class="pagehead"><div><h1>📊 Rapor Perkembangan PAUD</h1><p>Rekap capaian 8 aspek perkembangan anak & catatan guru.</p></div><button class="btn sun small no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>
   ${!isSiswa ? `
   <div class="card no-print">
    <h2>➕ Input / Rekap Rapor Anak</h2>
@@ -990,24 +967,7 @@ function renderRapor(){
     <button class="btn primary" type="submit">Simpan Rapor PAUD</button>
    </form>
   </div>` : ''}
-  ${list.map(r => `
-   <div class="card">
-    <div class="row" style="justify-content:space-between">
-     <h2>📖 ${esc(r.studentName)} — ${esc(r.semester)} (${esc(r.academicYear)})</h2>
-     ${!isSiswa ? `<button class="btn danger small no-print" data-delrapor="${esc(r.id)}">Hapus</button>` : ''}
-    </div>
-    <div class="grid2">
-     <div>🕌 Agama & Budi Pekerti: <span class="badge ${r.nam.toLowerCase()}">${esc(r.nam)}</span></div>
-     <div>🔤 Literasi & Bahasa: <span class="badge ${r.lit.toLowerCase()}">${esc(r.lit)}</span></div>
-     <div>🔢 Numerasi & Kognitif: <span class="badge ${r.num.toLowerCase()}">${esc(r.num)}</span></div>
-     <div>🎨 Seni & Kreativitas: <span class="badge ${r.art.toLowerCase()}">${esc(r.art)}</span></div>
-     <div>🏃 Motorik Kasar: <span class="badge ${r.mtrK.toLowerCase()}">${esc(r.mtrK)}</span></div>
-     <div>✂️ Motorik Halus: <span class="badge ${r.mtrH.toLowerCase()}">${esc(r.mtrH)}</span></div>
-     <div>🔬 Sains & Eksplorasi: <span class="badge ${r.sns.toLowerCase()}">${esc(r.sns)}</span></div>
-     <div>🤝 Sosial Emosional: <span class="badge ${r.sosem.toLowerCase()}">${esc(r.sosem)}</span></div>
-    </div>
-    <div class="notice ok" style="margin-top:12px"><b>📝 Catatan Guru:</b> ${esc(r.teacherNote)}</div>
-   </div>`).join('')}`;
+  ${list.map(r => `<div class="card"><div class="row" style="justify-content:space-between"><h2>📖 ${esc(r.studentName)} — ${esc(r.semester)} (${esc(r.academicYear)})</h2>${!isSiswa ? `<button class="btn danger small no-print" data-delrapor="${esc(r.id)}">Hapus</button>` : ''}</div><div class="grid2"><div>🕌 Agama & Budi Pekerti: <span class="badge ${r.nam.toLowerCase()}">${esc(r.nam)}</span></div><div>🔤 Literasi & Bahasa: <span class="badge ${r.lit.toLowerCase()}">${esc(r.lit)}</span></div><div>🔢 Numerasi & Kognitif: <span class="badge ${r.num.toLowerCase()}">${esc(r.num)}</span></div><div>🎨 Seni & Kreativitas: <span class="badge ${r.art.toLowerCase()}">${esc(r.art)}</span></div><div>🏃 Motorik Kasar: <span class="badge ${r.mtrK.toLowerCase()}">${esc(r.mtrK)}</span></div><div>✂️ Motorik Halus: <span class="badge ${r.mtrH.toLowerCase()}">${esc(r.mtrH)}</span></div><div>🔬 Sains & Eksplorasi: <span class="badge ${r.sns.toLowerCase()}">${esc(r.sns)}</span></div><div>🤝 Sosial Emosional: <span class="badge ${r.sosem.toLowerCase()}">${esc(r.sosem)}</span></div></div><div class="notice ok" style="margin-top:12px"><b>📝 Catatan Guru:</b> ${esc(r.teacherNote)}</div></div>`).join('')}`;
 }
 
 function renderSertifikat(){
@@ -1015,57 +975,17 @@ function renderSertifikat(){
  const students = db.users.filter(u => u.role === 'Siswa');
  const list = isSiswa ? db.certificates.filter(c => c.studentId === currentUser.id) : db.certificates;
  return `
-  <div class="pagehead">
-   <div><h1>🏆 Sertifikat Apresiasi Anak</h1><p>Penghargaan bintang karakter dan kreativitas anak.</p></div>
-   <button class="btn sun small no-print" onclick="window.print()">🖨️ Cetak Sertifikat</button>
-  </div>
-  ${!isSiswa ? `
-  <div class="card no-print">
-   <h2>➕ Buat Sertifikat Baru</h2>
-   <form id="formAddCert" class="grid2">
-    <div class="field"><label>Nama Anak</label><select name="studentId">${students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>Judul Penghargaan</label><input name="title" required placeholder="Contoh: Bintang Anak Mandiri & Sopan"></div>
-    <div class="field" style="grid-column:1/-1"><label>Ucapan Apresiasi</label><input name="description" required placeholder="Diberikan atas semangat belajar dan kebaikan hati..."></div>
-    <div><button class="btn primary" type="submit">Terbitkan Sertifikat</button></div>
-   </form>
-  </div>` : ''}
-  ${list.map(c => `
-   <div class="cert-preview" style="margin-bottom:16px">
-    <div style="font-weight:800;color:var(--primary)">🌟 ${esc(db.school.name)} 🌟</div>
-    <h2>SERTIFIKAT APRESIASI ANAK HEBAT</h2>
-    <div>Diberikan dengan bangga kepada:</div>
-    <div style="font-family:'Fredoka',sans-serif;font-size:30px;color:#d97706;margin:8px 0">${esc(c.studentName)}</div>
-    <div style="font-weight:800;font-size:18px;color:#065f46">🏆 ${esc(c.title)}</div>
-    <p style="max-width:560px;margin:8px auto">${esc(c.description)}</p>
-    <small>${esc(c.date)} • Kepala Sekolah: ${esc(db.school.principal)}</small>
-   </div>`).join('')}`;
+  <div class="pagehead"><div><h1>🏆 Sertifikat Apresiasi Anak</h1><p>Penghargaan bintang karakter dan kreativitas anak.</p></div><button class="btn sun small no-print" onclick="window.print()">🖨️ Cetak Sertifikat</button></div>
+  ${!isSiswa ? `<div class="card no-print"><h2>➕ Buat Sertifikat Baru</h2><form id="formAddCert" class="grid2"><div class="field"><label>Nama Anak</label><select name="studentId">${students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>Judul Penghargaan</label><input name="title" required placeholder="Contoh: Bintang Anak Mandiri & Sopan"></div><div class="field" style="grid-column:1/-1"><label>Ucapan Apresiasi</label><input name="description" required placeholder="Diberikan atas semangat belajar dan kebaikan hati..."></div><div><button class="btn primary" type="submit">Terbitkan Sertifikat</button></div></form></div>` : ''}
+  ${list.map(c => `<div class="cert-preview" style="margin-bottom:16px"><div style="font-weight:800;color:var(--primary)">🌟 ${esc(db.school.name)} 🌟</div><h2>SERTIFIKAT APRESIASI ANAK HEBAT</h2><div>Diberikan dengan bangga kepada:</div><div style="font-family:'Fredoka',sans-serif;font-size:30px;color:#d97706;margin:8px 0">${esc(c.studentName)}</div><div style="font-weight:800;font-size:18px;color:#065f46">🏆 ${esc(c.title)}</div><p style="max-width:560px;margin:8px auto">${esc(c.description)}</p><small>${esc(c.date)} • Kepala Sekolah: ${esc(db.school.principal)}</small></div>`).join('')}`;
 }
 
 function renderPortofolio(){
- const items = [
-  ...db.portfolio,
-  ...db.submissions.filter(s => s.fileUrl && s.fileUrl.startsWith('data:image')).map(s => ({ id:s.id, studentName:s.studentName, title:s.answer, img:s.fileUrl, date:s.date }))
- ];
+ const items = [...db.portfolio, ...db.submissions.filter(s => s.fileUrl && s.fileUrl.startsWith('data:image')).map(s => ({ id:s.id, studentName:s.studentName, title:s.answer, img:s.fileUrl, date:s.date }))];
  return `
   <div class="pagehead"><div><h1>🖼️ Galeri Portofolio Karya Anak</h1><p>Dokumentasi foto hasil karya kreatif peserta didik.</p></div></div>
-  <div class="card">
-   <h2>➕ Unggah Foto Karya ke Portofolio</h2>
-   <form id="formAddPortfolio" class="grid2">
-    <div class="field"><label>Judul Karya</label><input name="title" required placeholder="Contoh: Kolase Biji-bijian"></div>
-    <div class="field"><label>Foto Karya</label><input type="file" id="portFileInput" accept="image/*" required></div>
-    <div><button class="btn primary" type="submit">Simpan ke Galeri</button></div>
-   </form>
-  </div>
-  <div class="features">
-   ${items.length === 0 ? `<div class="card"><p>Belum ada foto karya di galeri.</p></div>` : items.map(p => `
-    <div class="feature">
-     <div>
-      <img src="${esc(p.img)}" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:8px" alt="${esc(p.title)}">
-      <h3>${esc(p.title)}</h3>
-      <small>👧 ${esc(p.studentName)} • ${esc(p.date)}</small>
-     </div>
-    </div>`).join('')}
-  </div>`;
+  <div class="card"><h2>➕ Unggah Foto Karya ke Portofolio</h2><form id="formAddPortfolio" class="grid2"><div class="field"><label>Judul Karya</label><input name="title" required placeholder="Contoh: Kolase Biji-bijian"></div><div class="field"><label>Foto Karya</label><input type="file" id="portFileInput" accept="image/*" required></div><div><button class="btn primary" type="submit">Simpan ke Galeri</button></div></form></div>
+  <div class="features">${items.length === 0 ? `<div class="card"><p>Belum ada foto karya di galeri.</p></div>` : items.map(p => `<div class="feature"><div><img src="${esc(p.img)}" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:8px" alt="${esc(p.title)}"><h3>${esc(p.title)}</h3><small>👧 ${esc(p.studentName)} • ${esc(p.date)}</small></div></div>`).join('')}</div>`;
 }
 
 function renderInteraksi(){
@@ -1075,28 +995,13 @@ function renderInteraksi(){
  const targetStudent = students.find(s => s.id === targetId);
  const msgs = db.interactions.filter(m => m.studentId === targetId);
  return `
-  <div class="pagehead"><div><h1>💬 Ruang Komunikasi Guru & Orang Tua</h1><p>Diskusi perkembangan harian ananda.</p></div></div>
+  <div class="pagehead"><div><h1>💬 Ruang Komunikasi Guru & Orang Tua</h1><p>Diskusi perkembangan harian ananda secara real-time.</p></div></div>
   <div class="chat-layout">
-   ${!isSiswa ? `
-    <div class="card" style="margin:0">
-     <b>Pilih Siswa / Ortu</b>
-     <div class="nav" style="margin-top:8px">
-      ${students.map(s => `<button class="${s.id===targetId?'active':''}" data-chatstudent="${esc(s.id)}">👧 ${esc(s.name)}</button>`).join('')}
-     </div>
-    </div>` : `<div></div>`}
+   ${!isSiswa ? `<div class="card" style="margin:0"><b>Pilih Siswa / Ortu</b><div class="nav" style="margin-top:8px">${students.map(s => `<button class="${s.id===targetId?'active':''}" data-chatstudent="${esc(s.id)}">👧 ${esc(s.name)}</button>`).join('')}</div></div>` : `<div></div>`}
    <div class="card" style="margin:0">
     <h2>Obrolan: ${esc(targetStudent ? targetStudent.name : 'Siswa')}</h2>
-    <div class="chat-messages">
-     ${msgs.length === 0 ? `<p style="color:var(--muted)">Belum ada pesan. Mulailah menyapa!</p>` : msgs.map(m => `
-      <div class="msg-bubble ${m.senderId === currentUser.id ? 'me' : 'other'}">
-       <div style="font-size:11px;font-weight:800;opacity:.85">${esc(m.senderName)} (${esc(m.senderRole)}) • ${esc(m.createdAt)}</div>
-       <div>${esc(m.message)}</div>
-      </div>`).join('')}
-    </div>
-    <form id="formSendChat" data-studentid="${esc(targetId)}" class="row" style="margin-top:10px">
-     <input name="message" placeholder="Tulis pesan hangat..." required style="flex:1">
-     <button class="btn primary" type="submit">Kirim 💬</button>
-    </form>
+    <div class="chat-messages">${msgs.length === 0 ? `<p style="color:var(--muted)">Belum ada pesan. Mulailah menyapa!</p>` : msgs.map(m => `<div class="msg-bubble ${m.senderId === currentUser.id ? 'me' : 'other'}"><div style="font-size:11px;font-weight:800;opacity:.85">${esc(m.senderName)} (${esc(m.senderRole)}) • ${esc(m.createdAt)}</div><div>${esc(m.message)}</div></div>`).join('')}</div>
+    <form id="formSendChat" data-studentid="${esc(targetId)}" class="row" style="margin-top:10px"><input name="message" placeholder="Tulis pesan hangat..." required style="flex:1"><button class="btn primary" type="submit">Kirim 💬</button></form>
    </div>
   </div>`;
 }
@@ -1105,22 +1010,8 @@ function renderKalender(){
  const canEdit = currentUser.role !== 'Siswa';
  return `
   <div class="pagehead"><div><h1>📅 Kalender Kegiatan Sekolah</h1><p>Jadwal acara dan kegiatan belajar PAUD.</p></div></div>
-  ${canEdit ? `
-  <div class="card">
-   <h2>➕ Tambah Jadwal Kegiatan</h2>
-   <form id="formAddEvent" class="grid2">
-    <div class="field"><label>Nama Kegiatan</label><input name="title" required></div>
-    <div class="field"><label>Tanggal</label><input type="date" name="date" required></div>
-    <div><button class="btn primary" type="submit">Simpan Kegiatan</button></div>
-   </form>
-  </div>` : ''}
-  <div class="features">
-   ${db.events.map(e => `
-    <div class="feature">
-     <div><span class="badge bsh">📅 ${esc(e.date)}</span><h3>${esc(e.title)}</h3></div>
-     ${canEdit ? `<button class="btn danger small" data-delevent="${esc(e.id)}">Hapus</button>` : ''}
-    </div>`).join('')}
-  </div>`;
+  ${canEdit ? `<div class="card"><h2>➕ Tambah Jadwal Kegiatan</h2><form id="formAddEvent" class="grid2"><div class="field"><label>Nama Kegiatan</label><input name="title" required></div><div class="field"><label>Tanggal</label><input type="date" name="date" required></div><div><button class="btn primary" type="submit">Simpan Kegiatan</button></div></form></div>` : ''}
+  <div class="features">${db.events.map(e => `<div class="feature"><div><span class="badge bsh">📅 ${esc(e.date)}</span><h3>${esc(e.title)}</h3></div>${canEdit ? `<button class="btn danger small" data-delevent="${esc(e.id)}">Hapus</button>` : ''}</div>`).join('')}</div>`;
 }
 
 function renderAbsensi(){
@@ -1128,43 +1019,57 @@ function renderAbsensi(){
  const students = db.users.filter(u => u.role === 'Siswa');
  const list = isSiswa ? db.attendance.filter(a => a.studentId === currentUser.id) : db.attendance;
  return `
-  <div class="pagehead">
-   <div><h1>✅ Rekap Kehadiran Anak</h1><p>Catatan kehadiran harian peserta didik.</p></div>
-   <button class="btn sun small no-print" onclick="window.print()">🖨️ Cetak Absensi</button>
-  </div>
-  ${!isSiswa ? `
-  <div class="card no-print">
-   <h2>➕ Catat Kehadiran Hari Ini</h2>
-   <form id="formAddAtt" class="grid2">
-    <div class="field"><label>Nama Anak</label><select name="studentId">${students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>Tanggal</label><input type="date" name="date" value="${new Date().toISOString().slice(0,10)}" required></div>
-    <div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option></select></div>
-    <div class="field"><label>Catatan</label><input name="note" placeholder="Contoh: Datang tepat waktu & ceria"></div>
-    <div><button class="btn primary" type="submit">Simpan Kehadiran</button></div>
-   </form>
-  </div>` : ''}
-  <div class="card tablewrap">
-   <table>
-    <thead><tr><th>Tanggal</th><th>Nama Anak</th><th>Status</th><th>Catatan</th></tr></thead>
-    <tbody>
-     ${list.map(a => `<tr><td>${esc(a.date)}</td><td><b>${esc(a.name)}</b></td><td><span class="badge bsb">${esc(a.status)}</span></td><td>${esc(a.note)}</td></tr>`).join('')}
-    </tbody>
-   </table>
-  </div>`;
+  <div class="pagehead"><div><h1>✅ Rekap Kehadiran Anak</h1><p>Catatan kehadiran harian peserta didik.</p></div><button class="btn sun small no-print" onclick="window.print()">🖨️ Cetak Absensi</button></div>
+  ${!isSiswa ? `<div class="card no-print"><h2>➕ Catat Kehadiran Hari Ini</h2><form id="formAddAtt" class="grid2"><div class="field"><label>Nama Anak</label><select name="studentId">${students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>Tanggal</label><input type="date" name="date" value="${new Date().toISOString().slice(0,10)}" required></div><div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option></select></div><div class="field"><label>Catatan</label><input name="note" placeholder="Contoh: Datang tepat waktu & ceria"></div><div><button class="btn primary" type="submit">Simpan Kehadiran</button></div></form></div>` : ''}
+  <div class="card tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Anak</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${list.map(a => `<tr><td>${esc(a.date)}</td><td><b>${esc(a.name)}</b></td><td><span class="badge bsb">${esc(a.status)}</span></td><td>${esc(a.note)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function renderPengaturan(){
  const isAdmin = currentUser.role === 'Admin';
  const s = db.school;
  const c = db.customization;
+ if(!isAdmin && (activeSettingsTab === 'cloud' || activeSettingsTab === 'sekolah')) activeSettingsTab = 'profil';
+ const shareUrl = getShareableInviteLink();
+
  return `
-  <div class="pagehead"><div><h1>⚙️ Pengaturan & Kustomisasi</h1><p>Kelola profil akun, informasi sekolah, nomor WA bantuan login, tema warna, dan Cloud.</p></div></div>
+  <div class="pagehead"><div><h1>⚙️ Pengaturan & Server Real-Time</h1><p>Kelola profil akun, identitas sekolah, tema warna, dan koneksi database antar-perangkat.</p></div></div>
   <div class="row" style="margin-bottom:14px">
+   ${isAdmin ? `<button class="btn ${activeSettingsTab==='cloud'?'primary':''}" data-settab="cloud">☁️ Cloud Real-Time (Antar HP)</button>` : ''}
    <button class="btn ${activeSettingsTab==='profil'?'primary':''}" data-settab="profil">👤 Edit Profil Saya</button>
    ${isAdmin ? `<button class="btn ${activeSettingsTab==='sekolah'?'primary':''}" data-settab="sekolah">🏫 Sekolah, Logo & Kontak Admin</button>` : ''}
    <button class="btn ${activeSettingsTab==='tema'?'primary':''}" data-settab="tema">🎨 Tema & Background</button>
-   ${isAdmin ? `<button class="btn ${activeSettingsTab==='cloud'?'primary':''}" data-settab="cloud">☁️ Cloud & Backup Data</button>` : ''}
   </div>
+
+  ${activeSettingsTab === 'cloud' && isAdmin ? `
+   <div class="card">
+    <h2>☁️ Hubungkan Server Database Real-Time</h2>
+    <p style="color:var(--muted);margin-top:0">Tempelkan URL Web App Google Apps Script (berakhiran <code>/exec</code>) di bawah ini. Setelah tersimpan, setiap perubahan data otomatis terkirim ke server dan diperbarui tiap 8 detik di semua HP/Laptop.</p>
+    <div class="field">
+     <label>URL Web App Google Apps Script (/exec)</label>
+     <input id="gasUrlInput" value="${esc(getActiveCloudUrl())}" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+    </div>
+    <div class="row">
+     <button class="btn primary" id="btnSaveGas">💾 Simpan & Aktifkan Auto-Sync</button>
+     <button class="btn blue" id="btnPushCloud">⬆️ Kirim Data Sekarang</button>
+     <button class="btn" id="btnPullCloud">⬇️ Tarik Data Terbaru</button>
+    </div>
+
+    ${getActiveCloudUrl() ? `
+     <div class="notice ok" style="margin-top:16px">
+      <b>🔗 Link Undangan Resmi Sekolah (Bagikan Link Ini ke Guru & Orang Tua):</b>
+      <p style="margin:6px 0;font-size:13px">Link ini sudah membawa alamat server database Anda, sehingga HP lain yang membukanya otomatis menampilkan data terbaru tanpa perlu setting apa pun:</p>
+      <div class="row">
+       <input id="shareLinkField" value="${esc(shareUrl)}" readonly style="flex:1;background:#fff">
+       <button class="btn primary small" id="btnCopyShareLink">📋 Salin Link</button>
+      </div>
+     </div>` : ''}
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <div class="row">
+     <button class="btn sun" id="btnExportJson">📦 Unduh Backup Data (.json)</button>
+     <label class="btn" style="cursor:pointer">📂 Pulihkan dari File JSON <input type="file" id="importJsonInput" accept=".json" class="hidden"></label>
+    </div>
+   </div>` : ''}
 
   ${activeSettingsTab === 'profil' ? `
    <div class="card">
@@ -1198,41 +1103,13 @@ function renderPengaturan(){
   ${activeSettingsTab === 'tema' ? `
    <div class="card">
     <h2>🎨 Pilih Tema Warna</h2>
-    <div class="row">
-     ${THEME_PRESETS.map(t => `<button class="btn ${c.themeId===t.id?'primary':''}" data-themeid="${t.id}"><span style="width:14px;height:14px;border-radius:50%;background:${t.primary};display:inline-block"></span> ${esc(t.name)}</button>`).join('')}
-    </div>
+    <div class="row">${THEME_PRESETS.map(t => `<button class="btn ${c.themeId===t.id?'primary':''}" data-themeid="${t.id}"><span style="width:14px;height:14px;border-radius:50%;background:${t.primary};display:inline-block"></span> ${esc(t.name)}</button>`).join('')}</div>
     <h2 style="margin-top:18px">🖼️ Latar Belakang (Background)</h2>
-    <div class="row">
-     ${BG_PRESETS.map(b => `<button class="btn ${c.bgMode==='preset'&&c.bgPresetId===b.id?'primary':''}" data-bgpreset="${b.id}">${esc(b.name)}</button>`).join('')}
-    </div>
-    <div class="field" style="margin-top:12px">
-     <label>Atau Unggah Gambar / Video Background Kustom</label>
-     <input type="file" id="bgCustomInput" accept="image/*,video/mp4">
-    </div>
-   </div>` : ''}
-
-  ${activeSettingsTab === 'cloud' && isAdmin ? `
-   <div class="card">
-    <h2>☁️ Sinkronisasi Google Apps Script & Cadangan JSON</h2>
-    <div class="field">
-     <label>URL Web App Google Apps Script (berakhiran /exec)</label>
-     <input id="gasUrlInput" value="${esc(db.gasUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec">
-    </div>
-    <div class="row">
-     <button class="btn primary" id="btnSaveGas">💾 Simpan URL</button>
-     <button class="btn blue" id="btnPushCloud">⬆️ Kirim Data ke Cloud</button>
-     <button class="btn" id="btnPullCloud">⬇️ Ambil Data dari Cloud</button>
-    </div>
-    ${db.lastSyncAt ? `<p style="font-size:12.5px;color:var(--muted)">Sinkronisasi terakhir: ${esc(db.lastSyncAt)}</p>` : ''}
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <div class="row">
-     <button class="btn sun" id="btnExportJson">📦 Unduh Backup Data (.json)</button>
-     <label class="btn" style="cursor:pointer">📂 Pulihkan dari File JSON <input type="file" id="importJsonInput" accept=".json" class="hidden"></label>
-    </div>
+    <div class="row">${BG_PRESETS.map(b => `<button class="btn ${c.bgMode==='preset'&&c.bgPresetId===b.id?'primary':''}" data-bgpreset="${b.id}">${esc(b.name)}</button>`).join('')}</div>
+    <div class="field" style="margin-top:12px"><label>Atau Unggah Gambar / Video Background Kustom (Maks 4 MB)</label><input type="file" id="bgCustomInput" accept="image/*,video/mp4"></div>
    </div>` : ''}`;
 }
 
-/* ================= SHELL APLIKASI UTAMA ================= */
 function renderApp(){
  const s = db.school;
  const menus = getMenusForRole(currentUser.role);
@@ -1263,7 +1140,7 @@ function renderApp(){
      <div>${esc(s.name)}<small>LMS PAUD Online • ${esc(db.year)}</small></div>
     </div>
     <div class="topright">
-     <span class="sync-pill" data-goto="Pengaturan">🟢 Online Siap</span>
+     <span class="sync-pill" id="topSyncPill" data-goto="Pengaturan">🟢 Memeriksa...</span>
      <div class="avatar" data-goto="Pengaturan" title="Profil Saya">${currentUser.avatarUrl ? `<img src="${esc(currentUser.avatarUrl)}">` : esc(currentUser.name.charAt(0))}</div>
      <div style="font-size:13px;line-height:1.2"><b>${esc(currentUser.name)}</b><div style="color:var(--muted)">${esc(currentUser.role)}</div></div>
      <button class="btn danger small" id="btnLogout">Keluar</button>
@@ -1284,26 +1161,36 @@ function renderApp(){
   </div>`;
 }
 
-/* ================= RENDER & EVENT BINDING ================= */
 function render(){
  applyThemeAndBg();
  const root = document.getElementById('root');
  if(!root) return;
  root.innerHTML = currentUser ? renderApp() : renderLogin();
+ updateSyncIndicator();
  bindEvents();
+}
+
+function copyInviteLink(){
+ const link = getShareableInviteLink();
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(link).then(() => toast('✅ Link Undangan Sekolah berhasil disalin! Silakan bagikan ke WA Guru & Ortu.'));
+ } else {
+  prompt('Salin link undangan ini:', link);
+ }
 }
 
 function bindEvents(){
  const loginForm = document.getElementById('loginForm');
  if(loginForm){
-  loginForm.onsubmit = e => {
+  loginForm.onsubmit = async e => {
    e.preventDefault();
+   if(getActiveCloudUrl()) await pullFromCloudSilent(false);
    ensureAdminAccount(db);
    const u = document.getElementById('loginUser').value.trim().toLowerCase();
    const p = document.getElementById('loginPass').value.trim();
    const found = db.users.find(x => x.username.trim().toLowerCase() === u && x.password.trim() === p);
    if(!found){
-    document.getElementById('loginErr').textContent = 'Username atau kata sandi belum sesuai. Jika Admin terkunci, klik tombol Pulihkan di bawah.';
+    document.getElementById('loginErr').textContent = 'Username atau kata sandi belum sesuai.';
     return;
    }
    currentUser = found;
@@ -1319,8 +1206,7 @@ function bindEvents(){
 
  const btnLogout = document.getElementById('btnLogout');
  if(btnLogout) btnLogout.onclick = () => {
-  currentUser = null;
-  activeGameId = '';
+  currentUser = null; activeGameId = '';
   try { localStorage.removeItem(SESSION_KEY); } catch(e){}
   render();
  };
@@ -1331,7 +1217,12 @@ function bindEvents(){
   render();
  });
 
- /* Game Events */
+ const btnQuickCloud = document.getElementById('btnQuickCloudSetup');
+ if(btnQuickCloud) btnQuickCloud.onclick = () => { activeMenu = 'Pengaturan'; activeSettingsTab = 'cloud'; render(); };
+
+ document.querySelectorAll('#btnCopyShareLink').forEach(b => b.onclick = copyInviteLink);
+
+ /* Games */
  document.querySelectorAll('[data-startgame]').forEach(b => b.onclick = () => startKidGame(b.getAttribute('data-startgame')));
  const btnBackGames = document.getElementById('btnBackGames');
  if(btnBackGames) btnBackGames.onclick = () => { activeGameId = ''; render(); };
@@ -1339,15 +1230,11 @@ function bindEvents(){
  if(btnVoice) btnVoice.onclick = () => { voiceOn = !voiceOn; render(); };
 
  document.querySelectorAll('[data-countans]').forEach(b => b.onclick = () => {
-  const v = Number(b.getAttribute('data-countans'));
-  if(v === gState.ans){
+  if(Number(b.getAttribute('data-countans')) === gState.ans){
    playTone('win'); addGameStar(1); speak('Hebat! Jawabanmu benar!'); toast('🌟 Pintar! +1 Bintang');
    setTimeout(() => { nextCountRound(); render(); }, 650);
-  } else {
-   playTone('wrong'); speak('Coba hitung sekali lagi ya!');
-  }
+  } else { playTone('wrong'); speak('Coba hitung sekali lagi ya!'); }
  });
-
  document.querySelectorAll('[data-tracecolor]').forEach(b => b.onclick = () => { gState.color = b.getAttribute('data-tracecolor'); render(); setTimeout(initTraceCanvas, 30); });
  const btnTraceClear = document.getElementById('btnTraceClear');
  if(btnTraceClear) btnTraceClear.onclick = () => initTraceCanvas();
@@ -1357,7 +1244,6 @@ function bindEvents(){
   gState.idx = (gState.idx + 1) % gState.chars.length;
   render(); setTimeout(initTraceCanvas, 30);
  };
-
  document.querySelectorAll('[data-quizans]').forEach(b => b.onclick = () => {
   const ans = b.getAttribute('data-quizans'), right = b.getAttribute('data-quizright'), tp = b.getAttribute('data-quiztype');
   if(ans === right){
@@ -1369,14 +1255,10 @@ function bindEvents(){
     if(tp === 'magic') speak(MAGIC_WORDS[gState.idx % MAGIC_WORDS.length].q);
     if(tp === 'clean') speak('Masukkan ' + SORT_ITEMS[gState.idx % SORT_ITEMS.length].name + ' ke tempat yang benar!');
    }, 600);
-  } else {
-   playTone('wrong'); speak('Yuk coba pilih yang lain!');
-  }
+  } else { playTone('wrong'); speak('Yuk coba pilih yang lain!'); }
  });
-
  document.querySelectorAll('[data-memidx]').forEach(b => b.onclick = () => {
-  const idx = Number(b.getAttribute('data-memidx'));
-  const card = gState.deck[idx];
+  const card = gState.deck[Number(b.getAttribute('data-memidx'))];
   if(!card || card.flipped || card.matched || gState.pick.length >= 2) return;
   card.flipped = true; gState.pick.push(card); playTone('tap'); render();
   if(gState.pick.length === 2){
@@ -1385,13 +1267,11 @@ function bindEvents(){
     c1.matched = c2.matched = true; gState.pick = []; playTone('win'); addGameStar(1);
     if(gState.deck.every(x => x.matched)){ speak('Hore! Semua hewan sudah ketemu!'); toast('🏆 Semua pasangan ditemukan! +2 Bintang'); addGameStar(1); }
     render();
-   } else {
-    setTimeout(() => { c1.flipped = c2.flipped = false; gState.pick = []; render(); }, 650);
-   }
+   } else { setTimeout(() => { c1.flipped = c2.flipped = false; gState.pick = []; render(); }, 650); }
   }
  });
 
- /* CRUD Pengguna */
+ /* CRUD & Sinkronisasi Otomatis */
  const formAddUser = document.getElementById('formAddUser');
  if(formAddUser) formAddUser.onsubmit = e => {
   e.preventDefault();
@@ -1399,14 +1279,10 @@ function bindEvents(){
   const uname = String(fd.get('username')).trim();
   if(db.users.some(u => u.username.toLowerCase() === uname.toLowerCase())){ toast('⚠️ Username sudah dipakai!'); return; }
   db.users.push({ id:uid('u'), name:fd.get('name'), role:fd.get('role'), username:uname, password:String(fd.get('password')).trim(), parentName:fd.get('parentName')||'-', phone:fd.get('phone')||'-', bio:'', avatarUrl:'' });
-  saveDb(); toast('✅ Akun pengguna berhasil dibuat!'); render();
+  saveDb(); toast('✅ Akun dibuat & disinkronkan!'); render();
  };
- document.querySelectorAll('[data-deluser]').forEach(b => b.onclick = () => {
-  db.users = db.users.filter(u => u.id !== b.getAttribute('data-deluser'));
-  saveDb(); toast('Akun dihapus.'); render();
- });
+ document.querySelectorAll('[data-deluser]').forEach(b => b.onclick = () => { db.users = db.users.filter(u => u.id !== b.getAttribute('data-deluser')); saveDb(); toast('Akun dihapus.'); render(); });
 
- /* CRUD Pelajaran */
  const formAddLesson = document.getElementById('formAddLesson');
  if(formAddLesson) formAddLesson.onsubmit = e => {
   e.preventDefault();
@@ -1414,57 +1290,44 @@ function bindEvents(){
   db.lessons.push({ id:uid('les'), code:fd.get('code'), title:fd.get('title'), emoji:fd.get('emoji')||'🌟', desc:fd.get('desc') });
   saveDb(); toast('✅ Pelajaran ditambahkan!'); render();
  };
- document.querySelectorAll('[data-dellesson]').forEach(b => b.onclick = () => {
-  db.lessons = db.lessons.filter(l => l.id !== b.getAttribute('data-dellesson'));
-  saveDb(); render();
- });
+ document.querySelectorAll('[data-dellesson]').forEach(b => b.onclick = () => { db.lessons = db.lessons.filter(l => l.id !== b.getAttribute('data-dellesson')); saveDb(); render(); });
 
- /* CRUD Bahan Ajar */
  const formAddMaterial = document.getElementById('formAddMaterial');
  if(formAddMaterial) formAddMaterial.onsubmit = async e => {
   e.preventDefault();
   try {
    const fd = new FormData(formAddMaterial);
    const file = document.getElementById('matFileInput').files[0];
-   const fileData = file ? await readFileAsDataURL(file, 8) : '';
+   const fileData = file ? await readFileAsDataURL(file, 4) : '';
    db.materials.unshift({ id:uid('mat'), title:fd.get('title'), subject:fd.get('subject'), format:fd.get('format'), sourceUrl:fd.get('sourceUrl')||'', description:fd.get('description')||'', fileName:file?file.name:'', fileData });
    saveDb(); toast('✅ Bahan ajar berhasil disimpan!'); render();
   } catch(err){ toast('⚠️ ' + err.message); }
  };
- document.querySelectorAll('[data-openmat]').forEach(b => b.onclick = () => {
-  selectedMaterialPreview = db.materials.find(m => m.id === b.getAttribute('data-openmat')) || null;
-  render();
- });
+ document.querySelectorAll('[data-openmat]').forEach(b => b.onclick = () => { selectedMaterialPreview = db.materials.find(m => m.id === b.getAttribute('data-openmat')) || null; render(); });
  const btnCloseMat = document.getElementById('btnCloseMatPreview');
  if(btnCloseMat) btnCloseMat.onclick = () => { selectedMaterialPreview = null; render(); };
- document.querySelectorAll('[data-delmat]').forEach(b => b.onclick = () => {
-  db.materials = db.materials.filter(m => m.id !== b.getAttribute('data-delmat'));
-  saveDb(); render();
- });
+ document.querySelectorAll('[data-delmat]').forEach(b => b.onclick = () => { db.materials = db.materials.filter(m => m.id !== b.getAttribute('data-delmat')); saveDb(); render(); });
 
- /* CRUD Tugas & Pengumpulan */
  const formAddTask = document.getElementById('formAddTask');
  if(formAddTask) formAddTask.onsubmit = async e => {
   e.preventDefault();
   try {
    const fd = new FormData(formAddTask);
    const f = document.getElementById('taskAttachInput').files[0];
-   const attachmentData = f ? await readFileAsDataURL(f, 8) : '';
+   const attachmentData = f ? await readFileAsDataURL(f, 4) : '';
    db.tasks.unshift({ id:uid('t'), title:fd.get('title'), subject:fd.get('subject'), due:fd.get('due'), description:fd.get('description'), attachmentName:f?f.name:'', attachmentData });
    saveDb(); toast('✅ Tugas diterbitkan!'); render();
   } catch(err){ toast('⚠️ ' + err.message); }
  };
- document.querySelectorAll('[data-deltask]').forEach(b => b.onclick = () => {
-  db.tasks = db.tasks.filter(t => t.id !== b.getAttribute('data-deltask'));
-  saveDb(); render();
- });
+ document.querySelectorAll('[data-deltask]').forEach(b => b.onclick = () => { db.tasks = db.tasks.filter(t => t.id !== b.getAttribute('data-deltask')); saveDb(); render(); });
+
  document.querySelectorAll('.formSubmitTask').forEach(f => f.onsubmit = async e => {
   e.preventDefault();
   try {
    const taskId = f.getAttribute('data-taskid');
    const fd = new FormData(f);
    const file = f.querySelector('input[type="file"]').files[0];
-   const fileUrl = file ? await readFileAsDataURL(file, 8) : '';
+   const fileUrl = file ? await readFileAsDataURL(file, 4) : '';
    const existing = db.submissions.find(s => s.taskId === taskId && s.studentId === currentUser.id);
    if(existing){
     existing.answer = fd.get('answer');
@@ -1477,7 +1340,6 @@ function bindEvents(){
   } catch(err){ toast('⚠️ ' + err.message); }
  });
 
- /* Penilaian */
  document.querySelectorAll('.formGradeSub').forEach(f => f.onsubmit = e => {
   e.preventDefault();
   const sub = db.submissions.find(s => s.id === f.getAttribute('data-subid'));
@@ -1489,10 +1351,9 @@ function bindEvents(){
   sub.stars = pred === 'BSB' ? 5 : (pred === 'BSH' ? 4 : (pred === 'MB' ? 3 : 2));
   sub.feedback = fd.get('feedback');
   sub.gradedBy = currentUser.name;
-  saveDb(); toast('✅ Nilai tersimpan dan langsung tampil di akun siswa!'); render();
+  saveDb(); toast('✅ Nilai tersimpan & disinkronkan real-time!'); render();
  });
 
- /* Rapor, Sertifikat, Portofolio, Chat, Kalender, Absensi */
  const formAddRapor = document.getElementById('formAddRapor');
  if(formAddRapor) formAddRapor.onsubmit = e => {
   e.preventDefault();
@@ -1517,8 +1378,7 @@ function bindEvents(){
   e.preventDefault();
   try {
    const fd = new FormData(formAddPortfolio);
-   const f = document.getElementById('portFileInput').files[0];
-   const img = await readFileAsDataURL(f, 6);
+   const img = await readFileAsDataURL(document.getElementById('portFileInput').files[0], 4);
    db.portfolio.unshift({ id:uid('port'), studentName:currentUser.name, title:fd.get('title'), img, date:new Date().toISOString().slice(0,10) });
    saveDb(); toast('✅ Karya ditambahkan ke galeri!'); render();
   } catch(err){ toast('⚠️ ' + err.message); }
@@ -1565,9 +1425,9 @@ function bindEvents(){
    const u = db.users.find(x => x.id === currentUser.id);
    if(!u) return;
    u.name = fd.get('name'); u.username = String(fd.get('username')).trim(); u.password = String(fd.get('password')).trim(); u.phone = fd.get('phone');
-   if(f) u.avatarUrl = await readFileAsDataURL(f, 4);
+   if(f) u.avatarUrl = await readFileAsDataURL(f, 2);
    currentUser = u;
-   saveDb(); toast('✅ Profil & kata sandi berhasil diperbarui!'); render();
+   saveDb(); toast('✅ Profil & kata sandi diperbarui!'); render();
   } catch(err){ toast('⚠️ ' + err.message); }
  };
 
@@ -1580,8 +1440,8 @@ function bindEvents(){
    db.school.name = fd.get('name'); db.year = fd.get('year'); db.school.principal = fd.get('principal');
    db.school.adminContactName = fd.get('adminContactName'); db.school.adminPhone = fd.get('adminPhone');
    db.school.tagline = fd.get('tagline'); db.school.address = fd.get('address');
-   if(f) db.school.logoUrl = await readFileAsDataURL(f, 4);
-   saveDb(); toast('✅ Identitas sekolah & kontak Admin berhasil disimpan!'); render();
+   if(f) db.school.logoUrl = await readFileAsDataURL(f, 2);
+   saveDb(); toast('✅ Identitas sekolah disimpan & disinkronkan!'); render();
   } catch(err){ toast('⚠️ ' + err.message); }
  };
 
@@ -1590,21 +1450,26 @@ function bindEvents(){
  const bgCustomInput = document.getElementById('bgCustomInput');
  if(bgCustomInput) bgCustomInput.onchange = async e => {
   try {
-   const f = e.target.files[0];
-   if(!f) return;
-   db.customization.bgFileUrl = await readFileAsDataURL(f, 8);
-   db.customization.bgFileType = f.type;
-   db.customization.bgMode = 'custom';
+   const f = e.target.files[0]; if(!f) return;
+   db.customization.bgFileUrl = await readFileAsDataURL(f, 4);
+   db.customization.bgFileType = f.type; db.customization.bgMode = 'custom';
    saveDb(); toast('✅ Background kustom diterapkan!'); render();
   } catch(err){ toast('⚠️ ' + err.message); }
  };
 
  const btnSaveGas = document.getElementById('btnSaveGas');
- if(btnSaveGas) btnSaveGas.onclick = () => { db.gasUrl = document.getElementById('gasUrlInput').value.trim(); saveDb(); toast('✅ URL Cloud disimpan!'); };
+ if(btnSaveGas) btnSaveGas.onclick = async () => {
+  const val = document.getElementById('gasUrlInput').value.trim();
+  db.gasUrl = val;
+  try { localStorage.setItem(CLOUD_URL_KEY, val); } catch(e){}
+  saveDb(true);
+  await pushToCloudSilent(true);
+  render();
+ };
  const btnPushCloud = document.getElementById('btnPushCloud');
- if(btnPushCloud) btnPushCloud.onclick = () => syncWithCloud('push');
+ if(btnPushCloud) btnPushCloud.onclick = () => pushToCloudSilent(true);
  const btnPullCloud = document.getElementById('btnPullCloud');
- if(btnPullCloud) btnPullCloud.onclick = () => syncWithCloud('pull');
+ if(btnPullCloud) btnPullCloud.onclick = () => pullFromCloudSilent(true);
 
  const btnExport = document.getElementById('btnExportJson');
  if(btnExport) btnExport.onclick = () => {
@@ -1616,22 +1481,32 @@ function bindEvents(){
  };
  const importInput = document.getElementById('importJsonInput');
  if(importInput) importInput.onchange = e => {
-  const f = e.target.files[0];
-  if(!f) return;
+  const f = e.target.files[0]; if(!f) return;
   const r = new FileReader();
   r.onload = () => {
    try {
     const parsed = JSON.parse(String(r.result));
+    const keepUrl = getActiveCloudUrl();
     db = Object.assign(structuredClone(SEED), parsed);
+    if(keepUrl) db.gasUrl = keepUrl;
     ensureAdminAccount(db);
-    saveDb(); toast('✅ Data backup berhasil dipulihkan!'); render();
+    saveDb(); toast('✅ Data backup dipulihkan & dikirim ke Cloud!'); render();
    } catch(err){ toast('⚠️ File JSON tidak valid.'); }
   };
   r.readAsText(f);
  };
 }
 
+/* ================= JALANKAN RENDER & POLLING REAL-TIME TIAP 8 DETIK ================= */
 render();
+if(getActiveCloudUrl()) pullFromCloudSilent(false);
+setInterval(() => {
+ if(document.visibilityState === 'visible' && getActiveCloudUrl()) pullFromCloudSilent(false);
+}, 8000);
+window.addEventListener('focus', () => {
+ if(getActiveCloudUrl()) pullFromCloudSilent(false);
+});
+
 })();
 </script>
 </body>
