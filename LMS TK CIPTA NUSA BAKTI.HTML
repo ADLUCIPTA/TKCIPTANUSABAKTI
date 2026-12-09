@@ -1,0 +1,2250 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#059669">
+<title>TK CIPTA NUSA BAKTI — Portal LMS PAUD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --ink:#1e293b;
+ --muted:#64748b;
+ --primary:#059669;
+ --primary-light:#10b981;
+ --primary-soft:#ecfdf5;
+ --accent:#f97316;
+ --accent-soft:#fff7ed;
+ --yellow:#facc15;
+ --yellow-soft:#fefce8;
+ --rose:#e11d48;
+ --rose-soft:#fff1f2;
+ --blue:#2563eb;
+ --blue-soft:#eff6ff;
+ --bg:#fdfbf7;
+ --white:#ffffff;
+ --line:#e7e5e4;
+ --shadow:0 10px 30px rgba(15,23,42,0.06);
+ --shadow-hover:0 16px 36px rgba(5,150,105,0.14);
+ font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+h1,h2,h3,.brand{font-family:'Fredoka',system-ui,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.app{min-height:100vh}
+
+/* Topbar Glassmorphism */
+.topbar{
+ min-height:78px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:10px clamp(16px,4vw,44px);
+ background:rgba(255,255,255,0.88);
+ backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--line);
+ position:sticky;
+ top:0;
+ z-index:50;
+ flex-wrap:wrap;
+ gap:10px;
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:.01em;color:var(--ink)}
+.brandmark{
+ width:46px;
+ height:46px;
+ border-radius:16px;
+ background:linear-gradient(135deg,#10b981,#047857);
+ display:grid;
+ place-items:center;
+ color:white;
+ font-size:24px;
+ box-shadow:0 8px 18px rgba(5,150,105,0.28);
+}
+.brand small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:var(--primary);letter-spacing:.06em;font-weight:800;text-transform:uppercase}
+.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avatar{
+ width:40px;
+ height:40px;
+ border-radius:14px;
+ background:var(--accent-soft);
+ display:grid;
+ place-items:center;
+ font-weight:800;
+ font-size:20px;
+ border:2px solid #fed7aa;
+}
+.sync-pill{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ padding:6px 12px;
+ border-radius:99px;
+ font-size:11.5px;
+ font-weight:800;
+ border:1px solid var(--line);
+ background:var(--white);
+}
+.sync-pill.online{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.sync-pill.local{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+
+/* Layout & Sidebar */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1540px;margin:auto;min-height:calc(100vh - 78px)}
+aside{padding:24px 16px;background:var(--white);border-right:1px solid var(--line)}
+.school-tag{
+ padding:16px;
+ margin-bottom:20px;
+ border-radius:18px;
+ background:linear-gradient(135deg,#ecfdf5,#fff7ed);
+ font-weight:700;
+ font-family:'Fredoka',sans-serif;
+ color:#065f46;
+ border:1px solid #a7f3d0;
+}
+.school-tag small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--muted);margin-top:4px;font-size:12px}
+.nav{display:grid;gap:5px}
+.nav button{
+ border:0;
+ background:transparent;
+ text-align:left;
+ color:var(--muted);
+ border-radius:14px;
+ padding:10px 14px;
+ font-weight:700;
+ display:flex;
+ align-items:center;
+ gap:11px;
+ transition:all .18s ease;
+}
+.nav button:hover{background:var(--primary-soft);color:var(--primary)}
+.nav button.active{
+ background:linear-gradient(135deg,#059669,#10b981);
+ color:white;
+ font-weight:700;
+ box-shadow:0 6px 16px rgba(5,150,105,0.25);
+}
+.nav .emoji{font-size:18px;width:24px;text-align:center}
+
+main{padding:clamp(18px,3vw,36px);min-width:0}
+
+/* Welcome Banner */
+.welcome{
+ position:relative;
+ overflow:hidden;
+ padding:32px;
+ border-radius:26px;
+ background:linear-gradient(125deg,#047857 0%,#10b981 55%,#34d399 100%);
+ color:white;
+ box-shadow:0 16px 36px rgba(5,150,105,0.22);
+ margin-bottom:24px;
+}
+.welcome:after{
+ content:'🌻🎨✨';
+ position:absolute;
+ right:28px;
+ top:24px;
+ font-size:40px;
+ opacity:.9;
+}
+.welcome h1{font-size:clamp(24px,2.8vw,34px);line-height:1.2;margin:0 0 8px;max-width:680px;font-weight:700;color:#ffffff}
+.welcome p{margin:0;color:#ecfdf5;font-weight:600;font-size:15px}
+.pill{
+ display:inline-flex;
+ margin-bottom:14px;
+ padding:6px 14px;
+ border-radius:30px;
+ background:rgba(255,255,255,0.2);
+ backdrop-filter:blur(6px);
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.06em;
+ color:#ffffff;
+}
+
+/* Header & Controls */
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 20px;flex-wrap:wrap}
+.pagehead h1{margin:0;font-size:28px;font-weight:700;color:var(--ink)}
+.pagehead p{margin:3px 0 0;color:var(--muted);font-weight:500}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
+.stat,.card,.feature{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.stat{display:flex;align-items:center;gap:14px;transition:transform .18s ease}
+.stat:hover{transform:translateY(-2px)}
+.staticon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px}
+.stat strong{font-size:24px;display:block;line-height:1.1;font-family:'Fredoka',sans-serif}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+
+/* Grid & Cards */
+.section-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;margin:26px 0 14px;color:var(--ink)}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px}
+.feature{
+ text-align:left;
+ color:var(--ink);
+ transition:transform .2s,box-shadow .2s,border-color .2s;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+}
+.feature:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:#a7f3d0}
+.feature .ico{font-size:34px;display:inline-block;margin-bottom:10px}
+.feature h3{margin:4px 0 6px;font-size:18px;font-weight:700}
+.feature p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.feature-badge{align-self:flex-start;font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;background:var(--primary-soft);color:var(--primary)}
+
+/* Tables */
+.card{margin:16px 0}
+.card h2{margin:0 0 14px;font-size:20px;font-weight:700}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #f1f5f9}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800;background:#fafaf9}
+td{font-size:14px;vertical-align:middle}
+
+/* Badges Format & Status */
+.badge{
+ display:inline-flex;
+ align-items:center;
+ gap:4px;
+ border-radius:30px;
+ padding:4px 11px;
+ font-size:12px;
+ font-weight:700;
+ background:#f1f5f9;
+ color:#334155;
+}
+.badge.bsb{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.badge.bsh{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.badge.mb{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+.badge.bb{background:#ffe4e6;color:#be123c;border:1px solid #fecdd3}
+.badge.wait{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+
+/* Format Tags */
+.fmt-tag{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ padding:4px 9px;
+ border-radius:8px;
+ font-size:11px;
+ font-weight:800;
+ text-transform:uppercase;
+ letter-spacing:.04em;
+}
+.fmt-pdf{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.fmt-docx{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.fmt-img{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.fmt-mp4{background:#faf5ff;color:#7e22ce;border:1px solid #e9d5ff}
+.fmt-yt{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.fmt-url{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+
+/* Buttons */
+.btn{border:0;padding:10px 16px;border-radius:12px;font-weight:700;background:var(--primary-soft);color:var(--primary);transition:.16s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{filter:brightness(.95);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,#059669,#10b981);color:white;box-shadow:0 4px 12px rgba(5,150,105,0.22)}
+.btn.sun{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#451a03}
+.btn.mint{background:#0d9488;color:white}
+.btn.blue{background:#2563eb;color:white}
+.btn.wa{background:#16a34a;color:white}
+.btn.danger{background:var(--rose-soft);color:var(--rose)}
+.btn.small{padding:7px 12px;font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{padding:38px;text-align:center;color:var(--muted);font-weight:600}
+.notice{padding:15px 18px;border-radius:16px;background:var(--accent-soft);color:#9a3412;border:1px solid #fed7aa;font-weight:600;margin:12px 0}
+.notice.info{background:var(--blue-soft);color:#1e40af;border-color:#bfdbfe}
+
+/* Star Rating */
+.stars{color:#f59e0b;font-size:16px;letter-spacing:2px}
+.grade-box{
+ background:#f8fafc;
+ border:1px solid #e2e8f0;
+ border-radius:16px;
+ padding:14px 16px;
+ margin-top:8px;
+}
+
+/* Forms */
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:12.5px;font-weight:700;color:var(--ink)}
+input,select,textarea{width:100%;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;background:white;color:var(--ink);outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{min-height:88px;resize:vertical}
+.schoolgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.schoolitem{padding:16px;border-radius:16px;background:#fafaf9;border:1px solid var(--line)}
+.schoolitem b{display:block;font-size:11px;color:var(--primary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+
+/* Quick reply chips & share bar */
+.quick-replies{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{
+ border:1px solid #fcd34d;
+ background:var(--yellow-soft);
+ color:#92400e;
+ border-radius:999px;
+ padding:5px 11px;
+ font-size:12px;
+ font-weight:700;
+}
+.chip:hover{background:#fef08a}
+.share-box{
+ background:linear-gradient(135deg,#ecfdf5,#eff6ff);
+ border:1px solid #a7f3d0;
+ border-radius:16px;
+ padding:14px 16px;
+ margin-bottom:16px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+
+/* Chat / Interaksi Guru & Orang Tua */
+.chat-layout{
+ display:grid;
+ grid-template-columns:280px minmax(0,1fr);
+ gap:16px;
+ min-height:540px;
+}
+.chat-threads{
+ background:var(--white);
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:14px;
+ box-shadow:var(--shadow);
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.thread-item{
+ border:1px solid var(--line);
+ background:#fafaf9;
+ border-radius:14px;
+ padding:12px;
+ text-align:left;
+ transition:.16s;
+}
+.thread-item:hover{border-color:#6ee7b7;background:var(--primary-soft)}
+.thread-item.active{
+ background:linear-gradient(135deg,#059669,#10b981);
+ color:white;
+ border-color:transparent;
+}
+.thread-item.active small{color:#ecfdf5!important}
+.chat-panel{
+ background:var(--white);
+ border:1px solid var(--line);
+ border-radius:20px;
+ box-shadow:var(--shadow);
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.chat-header{
+ padding:16px 20px;
+ background:linear-gradient(135deg,#ecfdf5,#fff7ed);
+ border-bottom:1px solid var(--line);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+.chat-messages{
+ flex:1;
+ padding:20px;
+ max-height:420px;
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ background:#fcfbf9;
+}
+.msg-bubble{
+ max-width:78%;
+ padding:12px 16px;
+ border-radius:18px;
+ font-size:14px;
+ line-height:1.5;
+ box-shadow:0 4px 12px rgba(0,0,0,0.04);
+}
+.msg-bubble.me{
+ align-self:flex-end;
+ background:linear-gradient(135deg,#059669,#10b981);
+ color:white;
+ border-bottom-right-radius:4px;
+}
+.msg-bubble.other{
+ align-self:flex-start;
+ background:white;
+ color:var(--ink);
+ border:1px solid var(--line);
+ border-bottom-left-radius:4px;
+}
+.msg-meta{
+ font-size:11px;
+ font-weight:700;
+ margin-bottom:4px;
+ opacity:.85;
+}
+.msg-attachment{
+ margin-top:8px;
+ padding:10px 12px;
+ border-radius:12px;
+ background:rgba(255,255,255,0.18);
+ border:1px solid rgba(255,255,255,0.35);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.msg-bubble.other .msg-attachment{
+ background:var(--primary-soft);
+ border-color:#a7f3d0;
+ color:#065f46;
+}
+.chat-composer{
+ padding:14px 18px;
+ border-top:1px solid var(--line);
+ background:white;
+}
+
+/* Certificate & Rapor Print Styling */
+.cert-preview{
+ border:8px double #f59e0b;
+ border-radius:24px;
+ padding:32px;
+ background:radial-gradient(circle at top right,#fef3c7,#ffffff 55%,#ecfdf5);
+ text-align:center;
+ position:relative;
+}
+.cert-preview h2{font-size:28px;color:#065f46;margin:8px 0}
+.cert-student{
+ font-family:'Fredoka',sans-serif;
+ font-size:32px;
+ color:#d97706;
+ margin:14px 0;
+ text-decoration:underline wavy #fbbf24;
+}
+
+/* Portfolio Grid */
+.portfolio-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+ gap:18px;
+}
+.portfolio-card{
+ background:white;
+ border:1px solid var(--line);
+ border-radius:20px;
+ overflow:hidden;
+ box-shadow:var(--shadow);
+ display:flex;
+ flex-direction:column;
+}
+.portfolio-thumb{
+ height:185px;
+ background:linear-gradient(135deg,#ecfdf5,#fef3c7);
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+}
+.portfolio-thumb img{width:100%;height:100%;object-fit:cover}
+.portfolio-body{padding:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+
+/* Responsive Embed Container */
+.video-responsive{
+ position:relative;
+ padding-bottom:56.25%;
+ height:0;
+ overflow:hidden;
+ border-radius:16px;
+ background:#000;
+ box-shadow:0 10px 26px rgba(0,0,0,0.18);
+}
+.video-responsive iframe,
+.video-responsive video{
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ height:100%;
+ border:0;
+}
+
+/* Login Page */
+.login{
+ min-height:100vh;
+ display:grid;
+ grid-template-columns:1.15fr .85fr;
+ background:linear-gradient(135deg,#fef3c7 0%,#d1fae5 52%,#ffedd5 100%);
+}
+.loginhero{padding:clamp(30px,6vw,90px);display:flex;flex-direction:column;justify-content:center}
+.loginhero h1{font-size:clamp(36px,5.2vw,60px);line-height:1.08;margin:28px 0 14px;max-width:640px;font-weight:700;color:#064e3b}
+.loginhero p{font-size:17px;max-width:520px;color:#334155;font-weight:500;line-height:1.6}
+.loginbox{background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);display:grid;place-items:center;padding:24px}
+.loginform{width:min(430px,100%);padding:34px;border-radius:26px;background:white;box-shadow:0 24px 60px rgba(6,78,59,0.12);border:1px solid rgba(255,255,255,0.8)}
+.loginform h2{font-size:28px;margin:0 0 4px;font-weight:700;color:var(--ink)}
+.loginform>p{margin:0 0 20px;color:var(--muted);font-size:14px}
+.err{min-height:20px;color:var(--rose);font-size:13px;font-weight:700}
+.loginform .btn{width:100%;padding:13px;font-size:15px;margin-top:6px}
+.demo{margin-top:18px;padding:14px;background:var(--primary-soft);border:1px dashed #6ee7b7;border-radius:14px;font-size:12.5px;color:#065f46;line-height:1.6}
+
+@media print{
+ .topbar, aside, .no-print{display:none!important}
+ .layout{display:block}
+ main{padding:0}
+ .card, .cert-preview{box-shadow:none;border:2px solid #cbd5e1}
+}
+
+@media(max-width:960px){
+ .layout{grid-template-columns:1fr}
+ aside{position:sticky;top:78px;z-index:40;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+ .school-tag{display:none}
+ .nav{display:flex;width:max-content}
+ .nav button{white-space:nowrap}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .chat-layout{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .login{grid-template-columns:1fr}
+ .loginhero{padding:26px 20px 10px}
+ .loginhero h1{font-size:36px;margin:20px 0 8px}
+ .loginbox{padding:10px 18px 24px;background:transparent}
+ .loginform{padding:24px}
+ .stats{grid-template-columns:1fr}
+ .schoolgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+(()=>{
+'use strict';
+
+const KEY = 'lms-tk-cipta-nusa-bakti-gas-v1';
+const MAX_UPLOAD_MB = 50;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+const hasGasBridge = !!(window.google && google.script && google.script.run);
+
+const initialLessons = [
+ { id: 'les-1', code: 'NAM', title: 'Nilai Agama & Budi Pekerti', emoji: '🕌', color: '#f59e0b', desc: 'Doa harian sederhana, adab sopan santun, menyayangi ciptaan Tuhan.' },
+ { id: 'les-2', code: 'LIT', title: 'Literasi & Bahasa Ceria', emoji: '🔤', color: '#10b981', desc: 'Mengenal huruf vokal & konsonan, dongeng bergambar, kosakata baru.' },
+ { id: 'les-3', code: 'NUM', title: 'Numerasi & Logika Kognitif', emoji: '🔢', color: '#3b82f6', desc: 'Membilang angka 1-20, mengenal bentuk geometri, mencocokkan pola.' },
+ { id: 'les-4', code: 'ART', title: 'Seni, Musik & Kreativitas', emoji: '🎨', color: '#ec4899', desc: 'Mewarnai gambar, lukisan jari, menyanyi lagu anak dan bermain irama.' },
+ { id: 'les-5', code: 'MTR-K', title: 'Motorik Kasar & Gerak Sehat', emoji: '🏃', color: '#f97316', desc: 'Senam irama pagi, latihan melompat, lempar tangkap bola, keseimbangan.' },
+ { id: 'les-6', code: 'MTR-H', title: 'Motorik Halus & Kemandirian', emoji: '✂️', color: '#8b5cf6', desc: 'Meronce, melipat origami sederhana, menggunting rapi, pakai sepatu sendiri.' },
+ { id: 'les-7', code: 'SNS', title: 'Sains & Eksplorasi Alam', emoji: '🔬', color: '#14b8a6', desc: 'Mencampur warna air, mengamati tanaman & hewan peliharaan lucu.' },
+ { id: 'les-8', code: 'SOSEM', title: 'Sosial Emosional & Karakter', emoji: '🤝', color: '#ef4444', desc: 'Antre dengan sabar, berbagi mainan, empati tolong-menolong.' }
+];
+
+const initialMaterials = [
+ {
+ id: 'mat-yt-1',
+ title: 'Video Animasi Lagu Balonku & Mengenal Warna Ceria',
+ subject: 'Seni, Musik & Kreativitas',
+ format: 'YOUTUBE',
+ description: 'Video animasi bernyanyi bersama sambil mengenal aneka warna kesukaan anak.',
+ sourceUrl: 'https://www.youtube.com/watch?v=0k2Zzkw43e0',
+ fileName: '',
+ fileData: ''
+ },
+ {
+ id: 'mat-url-1',
+ title: 'Portal Dongeng Digital Anak Sahabat Kemdikbud (URL)',
+ subject: 'Literasi & Bahasa Ceria',
+ format: 'URL',
+ description: 'Tautan cerita dongeng interaktif resmi untuk dibacakan orang tua menjelang tidur.',
+ sourceUrl: 'https://buku.kemdikbud.go.id/katalog/buku-paud',
+ fileName: '',
+ fileData: ''
+ }
+];
+
+const seed = {
+ school: {
+ name: 'TK CIPTA NUSA BAKTI',
+ tagline: 'Mencetak Generasi Cerdas, Kreatif, Berakhlak Mulia, dan Cinta Tanah Air',
+ address: 'Jl. Pendidikan Nusantara No. 12, Indonesia',
+ principal: 'Ibu Sari Wulandari, S.Pd.AUD'
+ },
+ year: '2026/2027',
+ gasUrl: '',
+ publicAppUrl: '',
+ users: [
+ { id: 'u-admin', name: 'Kepala Sekolah (Admin)', username: 'admin', password: 'admin123', role: 'Admin', parentName: '-', phone: '-' },
+ { id: 'u-guru', name: 'Ibu Rahma, S.Pd', username: 'guru', password: 'guru123', role: 'Guru', parentName: '-', phone: '-' },
+ { id: 'u-siswa', name: 'Aisyah Putri', username: 'siswa', password: 'siswa123', role: 'Siswa', parentName: 'Bunda Aisyah', phone: '081234567890' },
+ { id: 'u-siswa2', name: 'Rizky Al-Fatih', username: 'rizky', password: 'siswa123', role: 'Siswa', parentName: 'Bunda Rizky', phone: '081298765432' }
+ ],
+ lessons: initialLessons,
+ materials: initialMaterials,
+ tasks: [
+ { id: 't1', title: 'Mewarnai Kupu-Kupu dan Bunga', subject: 'Seni, Musik & Kreativitas', due: '2026-11-25', description: 'Warnai gambar kupu-kupu dengan kombinasi 3 warna kesukaanmu.' },
+ { id: 't2', title: 'Menghitung Benda di Dalam Kamar', subject: 'Numerasi & Logika Kognitif', due: '2026-11-30', description: 'Hitung ada berapa bantal dan buku ceritamu, lalu ceritakan pada guru.' }
+ ],
+ events: [
+ { id: 'e1', title: 'Pentas Seni Anak Usia Dini', date: '2026-11-28', type: 'Kegiatan sekolah' },
+ { id: 'e2', title: 'Pemeriksaan Kesehatan Gigi Anak', date: '2026-12-03', type: 'Kegiatan sekolah' }
+ ],
+ submissions: [
+ {
+ id: 'sub-1',
+ taskId: 't1',
+ studentId: 'u-siswa',
+ studentName: 'Aisyah Putri',
+ answer: 'Saya mewarnai kupu-kupu warna hijau daun dan kuning cerah! Fotonya sudah dipajang di dinding kamar.',
+ fileUrl: '',
+ fileName: '',
+ date: '2026-11-20',
+ grade: 95,
+ stars: 5,
+ predicate: 'BSB',
+ feedback: 'Hebat sekali Aisyah, warna kupu-kupunya sangat rapi dan serasi! Jempol dua untuk kreativitasmu! ⭐',
+ gradedBy: 'Ibu Rahma, S.Pd',
+ gradedAt: '2026-11-20'
+ }
+ ],
+ attendance: [
+ { id: 'att-1', date: '2026-11-19', studentId: 'u-siswa', name: 'Aisyah Putri', status: 'Hadir', note: 'Sangat ceria saat kegiatan senam' },
+ { id: 'att-2', date: '2026-11-19', studentId: 'u-siswa2', name: 'Rizky Al-Fatih', status: 'Hadir', note: 'Aktif saat belajar berhitung' }
+ ],
+ rapor: [
+ {
+ id: 'rap-1',
+ studentId: 'u-siswa',
+ studentName: 'Aisyah Putri',
+ semester: 'Semester 1 (Ganjil)',
+ academicYear: '2026/2027',
+ nam: 'BSB',
+ lit: 'BSB',
+ num: 'BSH',
+ art: 'BSB',
+ mtrK: 'BSH',
+ mtrH: 'BSB',
+ sns: 'BSH',
+ sosem: 'BSB',
+ teacherNote: 'Aisyah menunjukkan perkembangan yang sangat baik dalam kemandirian, kreativitas seni, dan kepedulian terhadap teman di kelas.',
+ createdAt: '2026-12-05'
+ }
+ ],
+ certificates: [
+ {
+ id: 'cert-1',
+ studentId: 'u-siswa',
+ studentName: 'Aisyah Putri',
+ title: 'Bintang Kreativitas Seni & Mewarnai',
+ category: 'Prestasi Mingguan',
+ date: '2026-11-25',
+ teacherName: 'Ibu Rahma, S.Pd',
+ description: 'Diberikan atas ketekunan, imajinasi warna yang indah, dan kerapian dalam menyelesaikan karya seni mewarnai.'
+ }
+ ],
+ portfolio: [],
+ interactions: [
+ {
+ id: 'msg-1',
+ threadId: 'thr-u-siswa',
+ studentId: 'u-siswa',
+ studentName: 'Aisyah Putri',
+ senderId: 'u-guru',
+ senderName: 'Ibu Rahma, S.Pd',
+ senderRole: 'Guru',
+ message: 'Assalamualaikum Bunda Aisyah, hari ini ananda sangat antusias saat kegiatan mewarnai dan membantu teman merapikan krayon.',
+ files: [],
+ fileName: '',
+ fileMimeType: '',
+ fileSizeMB: 0,
+ driveFileUrl: '',
+ driveFileId: '',
+ createdAt: '2026-12-08 09:30'
+ }
+ ]
+};
+
+let db;
+try {
+ const local = localStorage.getItem(KEY);
+ db = local ? JSON.parse(local) : structuredClone(seed);
+ if(!db.materials || !db.materials.length) db.materials = initialMaterials;
+ if(!db.lessons) db.lessons = initialLessons;
+ if(!db.rapor) db.rapor = seed.rapor;
+ if(!db.certificates) db.certificates = seed.certificates;
+ if(!db.portfolio) db.portfolio = [];
+ if(!db.interactions) db.interactions = seed.interactions;
+ if(db.gasUrl === undefined) db.gasUrl = '';
+ if(db.publicAppUrl === undefined) db.publicAppUrl = '';
+} catch(e) {
+ db = structuredClone(seed);
+}
+
+let current = null;
+let section = 'Beranda';
+let selectedChatStudentId = 'u-siswa';
+let pendingChatFiles = [];
+let isSyncing = false;
+const root = document.querySelector('#root');
+
+const icons = {
+ 'Beranda': '🏠',
+ 'Profil sekolah': '🏫',
+ 'Pelajaran': '📚',
+ 'Bahan ajar': '🎨',
+ 'Tugas': '🧩',
+ 'Penilaian': '⭐',
+ 'Rapor PAUD': '📋',
+ 'Sertifikat': '🏅',
+ 'Portofolio': '🖼️',
+ 'Interaksi Ortu': '💬',
+ 'Kalender': '🗓️',
+ 'Absensi': '🌟',
+ 'Pengguna': '👨‍👩‍👧‍👦',
+ 'Pengaturan': '⚙️'
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save = () => {
+ try {
+ localStorage.setItem(KEY, JSON.stringify(db));
+ } catch(e) {
+ console.warn('Penyimpanan lokal penuh, data tetap tersimpan di Google Sheet / Drive.', e);
+ }
+};
+
+function applyRemoteData(d){
+ if(!d) return;
+ if(d.users && d.users.length) db.users = d.users;
+ if(d.lessons && d.lessons.length) db.lessons = d.lessons;
+ if(d.materials && d.materials.length) db.materials = d.materials;
+ if(d.tasks && d.tasks.length) db.tasks = d.tasks;
+ if(d.submissions) db.submissions = d.submissions;
+ if(d.attendance) db.attendance = d.attendance;
+ if(d.events && d.events.length) db.events = d.events;
+ if(d.rapor) db.rapor = d.rapor;
+ if(d.certificates) db.certificates = d.certificates;
+ if(d.portfolio) db.portfolio = d.portfolio;
+ if(d.interactions) db.interactions = d.interactions;
+ save();
+}
+
+function runGas(funcName, ...args){
+ return new Promise((resolve, reject) => {
+ if(!hasGasBridge){
+ reject(new Error('Bridge google.script.run tidak tersedia.'));
+ return;
+ }
+ google.script.run
+ .withSuccessHandler(res => resolve(res))
+ .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))))
+ [funcName](...args);
+ });
+}
+
+if(hasGasBridge){
+ runGas('getInitialPayload').then(payload => {
+ if(payload && payload.webAppUrl && !db.publicAppUrl){
+ db.publicAppUrl = payload.webAppUrl;
+ }
+ if(payload && payload.data){
+ applyRemoteData(payload.data);
+ if(current) shell();
+ else login();
+ }
+ }).catch(err => console.warn('Gagal memuat data awal dari Apps Script:', err));
+}
+
+function fmt(d){
+ if(!d) return '—';
+ try{
+ return new Date(d + (d.includes('T') || d.includes(' ') ? '' : 'T00:00:00')).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ } catch(e){
+ return d;
+ }
+}
+
+function formatBytesMB(bytes){
+ return (bytes / (1024 * 1024)).toFixed(2);
+}
+
+function getShareAppUrl(){
+ if(db.publicAppUrl && db.publicAppUrl.trim().startsWith('http')){
+ return db.publicAppUrl.trim();
+ }
+ if(window.location.href && window.location.href.startsWith('http')){
+ return window.location.href;
+ }
+ return '';
+}
+
+async function copyAppLink(statusEl){
+ const url = getShareAppUrl();
+ if(!url){
+ if(statusEl) statusEl.textContent = '⚠️ Isi URL Web App di Pengaturan terlebih dahulu.';
+ return;
+ }
+ try{
+ await navigator.clipboard.writeText(url);
+ if(statusEl) statusEl.textContent = '✅ Link aplikasi disalin!';
+ } catch(_){
+ if(statusEl) statusEl.textContent = url;
+ }
+}
+
+function shareAppWhatsApp(){
+ const url = getShareAppUrl();
+ if(!url){
+ alert('Silakan atur URL Web App terlebih dahulu di menu Pengaturan.');
+ return;
+ }
+ const msg = encodeURIComponent(`Portal LMS & Komunikasi Orang Tua - Guru ${db.school.name}: ${url}`);
+ window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
+}
+
+async function shareAppDevice(statusEl){
+ const url = getShareAppUrl();
+ if(!url){
+ if(statusEl) statusEl.textContent = '⚠️ Isi URL Web App di Pengaturan terlebih dahulu.';
+ return;
+ }
+ if(navigator.share){
+ try{
+ await navigator.share({
+ title: `LMS PAUD — ${db.school.name}`,
+ text: `Akses Portal LMS & Komunikasi Orang Tua - Guru ${db.school.name}:`,
+ url
+ });
+ if(statusEl) statusEl.textContent = '✅ Tautan dibagikan!';
+ } catch(_){}
+ } else {
+ await copyAppLink(statusEl);
+ }
+}
+
+async function uploadFileToDrive(file, category = 'UMUM'){
+ if(!file) return null;
+ if(file.size > MAX_UPLOAD_BYTES){
+ throw new Error(`Ukuran berkas "${file.name}" (${formatBytesMB(file.size)} MB) melebihi batas maksimal ${MAX_UPLOAD_MB} MB!`);
+ }
+
+ const base64Data = await new Promise((resolve, reject) => {
+ const reader = new FileReader();
+ reader.onload = () => resolve(reader.result);
+ reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
+ reader.readAsDataURL(file);
+ });
+
+ if(hasGasBridge){
+ const up = await runGas('uploadFilePayload', {
+ fileName: file.name,
+ mimeType: file.type || 'application/octet-stream',
+ base64Data: base64Data,
+ category: category
+ });
+ return {
+ driveFileId: up.id,
+ driveFileUrl: up.viewUrl,
+ downloadUrl: up.downloadUrl,
+ fileName: file.name,
+ fileMimeType: file.type || 'application/octet-stream',
+ fileSizeMB: parseFloat(formatBytesMB(file.size)),
+ localData: ''
+ };
+ }
+
+ if(db.gasUrl && db.gasUrl.trim().startsWith('https://')){
+ const resp = await fetch(db.gasUrl.trim(), {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify({
+ action: 'uploadFile',
+ category: category,
+ fileName: file.name,
+ mimeType: file.type || 'application/octet-stream',
+ base64Data: base64Data
+ })
+ });
+ const json = await resp.json();
+ if(json.status !== 'ok') throw new Error(json.message || 'Gagal mengunggah ke Google Drive.');
+ return {
+ driveFileId: json.file.id,
+ driveFileUrl: json.file.viewUrl,
+ downloadUrl: json.file.downloadUrl,
+ fileName: file.name,
+ fileMimeType: file.type || 'application/octet-stream',
+ fileSizeMB: parseFloat(formatBytesMB(file.size)),
+ localData: ''
+ };
+ }
+
+ return {
+ driveFileId: '',
+ driveFileUrl: file.size <= 3.5 * 1024 * 1024 ? base64Data : '',
+ downloadUrl: file.size <= 3.5 * 1024 * 1024 ? base64Data : '',
+ fileName: file.name,
+ fileMimeType: file.type || 'application/octet-stream',
+ fileSizeMB: parseFloat(formatBytesMB(file.size)),
+ localData: file.size <= 3.5 * 1024 * 1024 ? base64Data : ''
+ };
+}
+
+async function syncPushSheet(sheetKey, rowObj){
+ if(hasGasBridge){
+ try {
+ await runGas('appendRowPayload', sheetKey, rowObj);
+ } catch(e) {
+ console.warn('Gagal menyimpan baris ke Google Sheet:', e);
+ }
+ return;
+ }
+ if(!db.gasUrl || !db.gasUrl.trim().startsWith('https://')) return;
+ try {
+ await fetch(db.gasUrl.trim(), {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify({
+ action: 'appendRow',
+ sheet: sheetKey,
+ row: rowObj
+ })
+ });
+ } catch(e) {
+ console.warn('Gagal auto-push baris ke Google Sheet:', e);
+ }
+}
+
+async function syncPullAllFromSheet(){
+ isSyncing = true;
+ shell();
+ try {
+ if(hasGasBridge){
+ const payload = await runGas('getInitialPayload');
+ if(payload && payload.data){
+ applyRemoteData(payload.data);
+ alert('✅ Sinkronisasi berhasil! Data terbaru dari Google Sheet telah dimuat.');
+ }
+ } else if(db.gasUrl && db.gasUrl.trim().startsWith('https://')){
+ const resp = await fetch(db.gasUrl.trim() + '?action=syncAll');
+ const json = await resp.json();
+ if(json.status === 'ok' && json.data){
+ applyRemoteData(json.data);
+ alert('✅ Sinkronisasi berhasil! Data terbaru dari Google Sheet telah dimuat.');
+ } else {
+ throw new Error(json.message || 'Respon tidak valid.');
+ }
+ } else {
+ alert('Jalankan di Web App Apps Script atau isi URL Web App di menu Pengaturan.');
+ }
+ } catch(err) {
+ alert('❌ Gagal menyinkronkan dengan Google Sheet: ' + err.message);
+ } finally {
+ isSyncing = false;
+ shell();
+ }
+}
+
+function getYouTubeEmbed(url){
+ if(!url) return null;
+ const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+ const match = url.match(regExp);
+ return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}?autoplay=1` : null;
+}
+
+function fmtBadge(fmtType){
+ const f = (fmtType || 'URL').toUpperCase();
+ if(f === 'PDF') return '<span class="fmt-tag fmt-pdf">📕 PDF</span>';
+ if(f === 'DOCX') return '<span class="fmt-tag fmt-docx">📘 DOCX</span>';
+ if(f === 'JPEG' || f === 'JPG') return '<span class="fmt-tag fmt-img">🖼️ JPEG</span>';
+ if(f === 'PNG') return '<span class="fmt-tag fmt-img">🖼️ PNG</span>';
+ if(f === 'MP4') return '<span class="fmt-tag fmt-mp4">🎬 VIDEO MP4</span>';
+ if(f === 'YOUTUBE') return '<span class="fmt-tag fmt-yt">▶️ YOUTUBE</span>';
+ return '<span class="fmt-tag fmt-url">🔗 TAUTAN/URL</span>';
+}
+
+function starStr(n){
+ if(!n) return '—';
+ return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+}
+
+function predBadge(p){
+ if(!p) return '<span class="badge wait">⏳ Menunggu Penilaian</span>';
+ if(p === 'BSB') return '<span class="badge bsb">🌟 BSB (Berkembang Sangat Baik)</span>';
+ if(p === 'BSH') return '<span class="badge bsh">👍 BSH (Sesuai Harapan)</span>';
+ if(p === 'MB') return '<span class="badge mb">🌱 MB (Mulai Berkembang)</span>';
+ if(p === 'BB') return '<span class="badge bb">🌷 BB (Belum Berkembang)</span>';
+ return `<span class="badge">${esc(p)}</span>`;
+}
+
+function dialog(title, bodyHtml, onSubmit, width = '560px'){
+ const o = document.createElement('div');
+ o.style = 'position:fixed;inset:0;background:rgba(15,23,42,0.62);display:grid;place-items:center;padding:16px;z-index:999;backdrop-filter:blur(4px)';
+ o.innerHTML = `
+ <section class="card" style="width:min(${width},100%);max-height:92vh;overflow:auto;margin:0;box-shadow:0 25px 60px rgba(0,0,0,0.25)">
+ <div class="row" style="justify-content:space-between;margin-bottom:14px;border-bottom:1px solid #f1f5f9;padding-bottom:12px">
+ <h2 style="margin:0;font-size:21px">${title}</h2>
+ <button class="btn small" data-close style="border-radius:50%;width:34px;height:34px;padding:0;display:grid;place-items:center">✕</button>
+ </div>
+ ${bodyHtml}
+ </section>
+ `;
+ document.body.append(o);
+ o.querySelector('[data-close]').onclick = () => o.remove();
+ o.onclick = e => { if(e.target === o) o.remove(); };
+ const form = o.querySelector('form');
+ if(form && onSubmit){
+ form.addEventListener('submit', e => {
+ e.preventDefault();
+ onSubmit(new FormData(form), o);
+ });
+ }
+}
+
+function viewMaterial(mat){
+ const fmtType = (mat.format || 'URL').toUpperCase();
+ let contentHtml = '';
+
+ if(fmtType === 'YOUTUBE'){
+ const embedUrl = getYouTubeEmbed(mat.sourceUrl);
+ contentHtml = embedUrl ? `
+ <div class="video-responsive">
+ <iframe src="${embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+ </div>
+ <div style="margin-top:14px;font-size:13px;color:var(--muted)">
+ 🔗 Tautan asli: <a href="${esc(mat.sourceUrl)}" target="_blank" style="color:var(--primary);font-weight:700">${esc(mat.sourceUrl)}</a>
+ </div>
+ ` : `<div class="notice">Tautan video YouTube tidak valid.</div>`;
+ } else if(fmtType === 'MP4'){
+ const src = mat.fileData || mat.sourceUrl;
+ contentHtml = `
+ <div style="background:#000;border-radius:14px;overflow:hidden">
+ <video controls autoplay style="width:100%;max-height:60vh;display:block" src="${esc(src)}"></video>
+ </div>
+ <div style="margin-top:14px" class="row">
+ ${mat.fileData ? `<a class="btn primary small" download="${esc(mat.fileName || 'video-tk.mp4')}" href="${esc(mat.fileData)}">📥 Unduh Video MP4</a>` : ''}
+ ${mat.sourceUrl ? `<a class="btn small" href="${esc(mat.sourceUrl)}" target="_blank">🌐 Buka di Google Drive</a>` : ''}
+ </div>
+ `;
+ } else if(fmtType === 'JPEG' || fmtType === 'JPG' || fmtType === 'PNG'){
+ const src = mat.fileData || mat.sourceUrl;
+ contentHtml = `
+ <div style="text-align:center;background:#fafaf9;padding:12px;border-radius:14px;border:1px solid var(--line)">
+ <img src="${esc(src)}" alt="${esc(mat.title)}" style="max-width:100%;max-height:65vh;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08)">
+ </div>
+ <div style="margin-top:14px" class="row">
+ ${mat.fileData ? `<a class="btn primary small" download="${esc(mat.fileName || 'gambar-tk.png')}" href="${esc(mat.fileData)}">📥 Simpan / Unduh Gambar</a>` : ''}
+ ${mat.sourceUrl ? `<a class="btn small" href="${esc(mat.sourceUrl)}" target="_blank">🔗 Buka di Google Drive</a>` : ''}
+ </div>
+ `;
+ } else if(fmtType === 'PDF'){
+ const src = mat.fileData || mat.sourceUrl;
+ contentHtml = `
+ <div style="height:65vh;border-radius:12px;overflow:hidden;border:1px solid var(--line)">
+ <iframe src="${esc(src)}" style="width:100%;height:100%;border:0"></iframe>
+ </div>
+ <div style="margin-top:14px" class="row">
+ ${mat.fileData ? `<a class="btn primary small" download="${esc(mat.fileName || 'materi-tk.pdf')}" href="${esc(mat.fileData)}">📥 Unduh PDF Lengkap</a>` : ''}
+ ${mat.sourceUrl ? `<a class="btn small" href="${esc(mat.sourceUrl)}" target="_blank">🌐 Buka di Jendela Baru</a>` : ''}
+ </div>
+ `;
+ } else if(fmtType === 'DOCX'){
+ contentHtml = `
+ <div style="text-align:center;padding:30px 16px;background:var(--primary-soft);border-radius:16px;border:2px dashed #6ee7b7">
+ <div style="font-size:52px">📘</div>
+ <h3 style="margin:10px 0 6px">Dokumen Microsoft Word (.docx)</h3>
+ <p style="color:var(--muted);max-width:400px;margin:0 auto 16px;font-size:13px">Berkas dokumen telah siap dipelajari. Silakan unduh atau buka melalui Google Drive.</p>
+ <div class="row" style="justify-content:center">
+ ${mat.fileData ? `<a class="btn primary" download="${esc(mat.fileName || 'dokumen-tk.docx')}" href="${esc(mat.fileData)}">📥 Unduh Berkas DOCX</a>` : ''}
+ ${mat.sourceUrl ? `<a class="btn" href="${esc(mat.sourceUrl)}" target="_blank">🌐 Buka di Google Drive</a>` : ''}
+ </div>
+ </div>
+ `;
+ } else {
+ contentHtml = `
+ <div style="text-align:center;padding:26px 16px;background:var(--yellow-soft);border-radius:16px;border:1px solid #fde047">
+ <div style="font-size:46px">🔗</div>
+ <h3 style="margin:10px 0 6px">${esc(mat.title)}</h3>
+ <p style="color:var(--muted);margin-bottom:16px;font-size:14px">Materi ini bersumber dari tautan website / Google Drive.</p>
+ <a class="btn primary" href="${esc(mat.sourceUrl)}" target="_blank" style="padding:10px 22px;font-size:15px">🌐 Kunjungi Halaman Web / Drive ↗</a>
+ </div>
+ `;
+ }
+
+ dialog(`${fmtBadge(mat.format)} ${esc(mat.title)}`, `
+ <div>
+ <div style="margin-bottom:12px">
+ <span class="badge" style="background:var(--primary-soft);color:var(--primary);font-weight:800">📚 ${esc(mat.subject)}</span>
+ </div>
+ <p style="color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5">${esc(mat.description || 'Tidak ada deskripsi tambahan.')}</p>
+ ${contentHtml}
+ </div>
+ `, null, '680px');
+}
+
+function openMaterialModal(existing = null){
+ const isEdit = !!existing;
+ const curFmt = existing ? existing.format : 'PDF';
+
+ const body = `
+ <form id="matForm">
+ <div class="field">
+ <label>Judul Bahan Ajar</label>
+ <input name="title" required value="${esc(existing?.title || '')}" placeholder="Contoh: Video Gerak dan Lagu Huruf Ceria">
+ </div>
+ <div class="field">
+ <label>Bidang Pelajaran PAUD</label>
+ <select name="subject" required>
+ ${db.lessons.map(l => `<option value="${esc(l.title)}" ${existing && existing.subject===l.title?'selected':''}>${esc(l.title)}</option>`).join('')}
+ </select>
+ </div>
+ <div class="field">
+ <label>Pilih Jenis Sumber / Format Media</label>
+ <select name="format" id="modalFormatSelect" required>
+ <option value="PDF" ${curFmt==='PDF'?'selected':''}>📕 Dokumen PDF (.pdf)</option>
+ <option value="DOCX" ${curFmt==='DOCX'?'selected':''}>📘 Dokumen Word (.docx)</option>
+ <option value="JPEG" ${curFmt==='JPEG'?'selected':''}>🖼️ Gambar Foto JPEG (.jpg, .jpeg)</option>
+ <option value="PNG" ${curFmt==='PNG'?'selected':''}>🖼️ Gambar Poster PNG (.png)</option>
+ <option value="MP4" ${curFmt==='MP4'?'selected':''}>🎬 Video Berkas MP4 (.mp4)</option>
+ <option value="YOUTUBE" ${curFmt==='YOUTUBE'?'selected':''}>▶️ Video YouTube (Tautan Pemutar)</option>
+ <option value="URL" ${curFmt==='URL'?'selected':''}>🔗 Tautan Eksternal / Google Drive / Web</option>
+ </select>
+ </div>
+
+ <div id="fileUploadBox" class="field" style="background:var(--primary-soft);border:1.5px dashed #6ee7b7;padding:14px;border-radius:14px;margin-bottom:14px">
+ <label id="fileInputLabel" style="font-weight:800;color:#065f46">📂 Unggah Berkas ke Google Drive (Maks. ${MAX_UPLOAD_MB} MB)</label>
+ <input type="file" id="matFileInput" accept=".pdf" style="background:white;padding:8px">
+ <small style="color:var(--muted);display:block;margin-top:6px;font-size:12px">
+ Mendukung unggahan hingga <b>${MAX_UPLOAD_MB} MB</b> langsung ke folder <i>BAHAN_AJAR</i> di Google Drive.
+ </small>
+ </div>
+
+ <div id="urlInputBox" class="field" style="display:none">
+ <label id="urlInputLabel">Tautan / Link URL</label>
+ <input name="sourceUrl" id="matUrlInput" type="url" value="${esc(existing?.sourceUrl || '')}" placeholder="https://www.youtube.com/watch?v=...">
+ </div>
+
+ <div class="field">
+ <label>Keterangan / Panduan Belajar Murid</label>
+ <textarea name="description" placeholder="Berikan arahan untuk ananda dan bunda saat menyimak materi ini...">${esc(existing?.description || '')}</textarea>
+ </div>
+
+ <button class="btn primary" id="btnSubmitMat" style="width:100%;margin-top:8px;padding:12px;font-size:15px">
+ ${isEdit ? '💾 Simpan Perubahan Materi' : '🚀 Terbitkan & Simpan ke Drive'}
+ </button>
+ </form>
+ `;
+
+ dialog(isEdit ? 'Ubah Bahan Ajar 🎨' : 'Tambah Bahan Ajar Baru 🎨', body, null, '560px');
+
+ const form = document.querySelector('#matForm');
+ const sel = document.querySelector('#modalFormatSelect');
+ const fBox = document.querySelector('#fileUploadBox');
+ const uBox = document.querySelector('#urlInputBox');
+ const fInput = document.querySelector('#matFileInput');
+ const uInput = document.querySelector('#matUrlInput');
+ const fLabel = document.querySelector('#fileInputLabel');
+ const uLabel = document.querySelector('#urlInputLabel');
+
+ function updateInputVisibility(){
+ const val = sel.value;
+ if(val === 'YOUTUBE' || val === 'URL'){
+ fBox.style.display = 'none';
+ uBox.style.display = 'grid';
+ uLabel.textContent = val === 'YOUTUBE' ? '▶️ Masukkan Tautan Video YouTube' : '🔗 Masukkan Tautan Website / Google Drive';
+ uInput.required = true;
+ fInput.required = false;
+ } else {
+ fBox.style.display = 'grid';
+ uBox.style.display = 'none';
+ uInput.required = false;
+ const mapAccept = {
+ PDF: '.pdf,application/pdf',
+ DOCX: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+ JPEG: '.jpg,.jpeg,image/jpeg',
+ PNG: '.png,image/png',
+ MP4: '.mp4,video/mp4'
+ };
+ fInput.accept = mapAccept[val] || '*/*';
+ fLabel.textContent = `📂 Unggah Berkas ${val} (Maks. ${MAX_UPLOAD_MB} MB)`;
+ fInput.required = isEdit ? false : true;
+ }
+ }
+
+ sel.onchange = updateInputVisibility;
+ updateInputVisibility();
+
+ form.onsubmit = async e => {
+ e.preventDefault();
+ const btn = document.querySelector('#btnSubmitMat');
+ btn.disabled = true;
+ btn.textContent = '⏳ Mengunggah & Menyimpan...';
+
+ try {
+ const fd = new FormData(form);
+ const chosenFmt = fd.get('format');
+ let fileName = existing?.fileName || '';
+ let fileData = existing?.fileData || '';
+ let sourceUrl = fd.get('sourceUrl') ? fd.get('sourceUrl').trim() : '';
+ let driveFileId = existing?.driveFileId || '';
+
+ if(chosenFmt !== 'YOUTUBE' && chosenFmt !== 'URL' && fInput.files && fInput.files[0]){
+ const uploaded = await uploadFileToDrive(fInput.files[0], 'BAHAN_AJAR');
+ fileName = uploaded.fileName;
+ fileData = uploaded.localData;
+ if(uploaded.driveFileUrl) sourceUrl = uploaded.driveFileUrl;
+ driveFileId = uploaded.driveFileId;
+ }
+
+ if(isEdit){
+ existing.title = fd.get('title');
+ existing.subject = fd.get('subject');
+ existing.format = chosenFmt;
+ existing.description = fd.get('description');
+ existing.sourceUrl = sourceUrl;
+ existing.fileName = fileName;
+ existing.fileData = fileData;
+ existing.driveFileId = driveFileId;
+ } else {
+ const newItem = {
+ id: 'mat-' + Date.now(),
+ title: fd.get('title'),
+ subject: fd.get('subject'),
+ format: chosenFmt,
+ description: fd.get('description'),
+ sourceUrl: sourceUrl,
+ fileName: fileName,
+ fileData: fileData,
+ driveFileId: driveFileId,
+ createdAt: new Date().toISOString().split('T')[0]
+ };
+ db.materials.unshift(newItem);
+ await syncPushSheet('materials', newItem);
+ }
+
+ save();
+ document.querySelectorAll('[data-close]').forEach(b => b.click());
+ shell();
+ } catch(err) {
+ alert(err.message);
+ btn.disabled = false;
+ btn.textContent = isEdit ? '💾 Simpan Perubahan Materi' : '🚀 Terbitkan & Simpan ke Drive';
+ }
+ };
+}
+
+function login(){
+ root.innerHTML = `
+ <div class="login">
+ <section class="loginhero">
+ <div class="brand">
+ <span class="brandmark">🌻</span>
+ <div>
+ ${esc(db.school.name)}
+ <small>Portal Pembelajaran PAUD Digital</small>
+ </div>
+ </div>
+ <h1>Tumbuh Cerdas,<br>Kreatif & <span style="color:#ea580c">Berakhlak Mulia!</span></h1>
+ <p>${esc(db.school.tagline)}. Ruang belajar digital ramah anak yang terhubung dengan Google Drive & Google Sheet untuk berkarya, rapor perkembangan, dan komunikasi guru–orang tua. 🌱</p>
+ </section>
+ <section class="loginbox">
+ <form class="loginform" id="loginForm">
+ <h2>Selamat Datang! 👋</h2>
+ <p>Masuk ke portal belajar <b>${esc(db.school.name)}</b>.</p>
+ <div class="field">
+ <label>Nama Pengguna (Username)</label>
+ <input name="username" required placeholder="Contoh: guru / siswa / admin">
+ </div>
+ <div class="field">
+ <label>Kata Sandi (Password)</label>
+ <input name="password" type="password" required placeholder="Masukkan kata sandi">
+ </div>
+ <div class="err" id="loginErr"></div>
+ <button class="btn primary">Masuk ke Ruang Belajar 🚀</button>
+ <div class="demo">
+ <b>🔑 Akun Uji Coba:</b><br>
+ • <b>Guru:</b> <code>guru</code> / <code>guru123</code><br>
+ • <b>Siswa / Ortu:</b> <code>siswa</code> / <code>siswa123</code><br>
+ • <b>Admin:</b> <code>admin</code> / <code>admin123</code>
+ </div>
+ </form>
+ </section>
+ </div>
+ `;
+
+ document.querySelector('#loginForm').onsubmit = e => {
+ e.preventDefault();
+ const f = new FormData(e.currentTarget);
+ const u = db.users.find(x => String(x.username).trim() === String(f.get('username')).trim() && String(x.password) === String(f.get('password')));
+ if(!u){
+ document.querySelector('#loginErr').textContent = 'Nama pengguna atau kata sandi belum sesuai.';
+ return;
+ }
+ current = u;
+ if(current.role === 'Siswa') selectedChatStudentId = current.id;
+ pendingChatFiles = [];
+ section = 'Beranda';
+ shell();
+ };
+}
+
+function shell(){
+ let menus = [];
+ if(current.role === 'Admin'){
+ menus = ['Beranda','Profil sekolah','Pengguna','Pelajaran','Bahan ajar','Tugas','Penilaian','Rapor PAUD','Sertifikat','Portofolio','Interaksi Ortu','Kalender','Absensi','Pengaturan'];
+ } else {
+ menus = ['Beranda','Profil sekolah','Pelajaran','Bahan ajar','Tugas','Penilaian','Rapor PAUD','Sertifikat','Portofolio','Interaksi Ortu','Kalender','Absensi'];
+ }
+
+ const roleEmoji = current.role === 'Siswa' ? '🧒' : (current.role === 'Guru' ? '👩‍🏫' : '👑');
+ const isConnected = !!(hasGasBridge || (db.gasUrl && db.gasUrl.trim().startsWith('https://')));
+
+ root.innerHTML = `
+ <div class="app">
+ <header class="topbar no-print">
+ <div class="brand">
+ <span class="brandmark">🌻</span>
+ <div>
+ ${esc(db.school.name)}
+ <small>Taman Kanak-Kanak · PAUD</small>
+ </div>
+ </div>
+ <div class="topright">
+ <button class="btn small" id="topCopyLinkBtn" type="button">🔗 Salin Link</button>
+ <button class="btn small wa" id="topWaShareBtn" type="button">💬 Bagikan WA</button>
+ <span class="sync-pill ${isConnected ? 'online' : 'local'}">
+ ${isConnected ? '🟢 Terhubung Apps Script' : '🟠 Mode Lokal'}
+ </span>
+ <div class="who" style="text-align:right">
+ <b>${esc(current.name)}</b>
+ <small style="display:block;color:var(--muted);font-weight:700">${esc(current.role)} · TA ${esc(db.year)}</small>
+ </div>
+ <span class="avatar">${roleEmoji}</span>
+ <button class="btn small danger" id="btnLogout">Keluar</button>
+ </div>
+ </header>
+
+ <div class="layout">
+ <aside class="no-print">
+ <div class="school-tag">
+ 🌱 ${esc(db.school.name)}
+ <small>Tahun Ajaran ${esc(db.year)}</small>
+ </div>
+ <nav class="nav">
+ ${menus.map(m => {
+ let label = m;
+ if(m === 'Penilaian' && current.role === 'Siswa') label = 'Nilai & Bintang Saya';
+ if(m === 'Interaksi Ortu' && current.role === 'Siswa') label = 'Obrolan Guru & Ortu';
+ return `
+ <button class="${m === section ? 'active' : ''}" data-nav="${esc(m)}">
+ <span class="emoji">${icons[m] || '📌'}</span>
+ <span>${esc(label)}</span>
+ </button>
+ `;
+ }).join('')}
+ </nav>
+ </aside>
+
+ <main id="mainContent"></main>
+ </div>
+ </div>
+ `;
+
+ document.querySelector('#topCopyLinkBtn').onclick = () => {
+ copyAppLink();
+ const u = getShareAppUrl();
+ if(u) alert('✅ Tautan aplikasi LMS disalin ke clipboard:\n' + u);
+ };
+ document.querySelector('#topWaShareBtn').onclick = shareAppWhatsApp;
+
+ document.querySelector('#btnLogout').onclick = () => {
+ current = null;
+ pendingChatFiles = [];
+ login();
+ };
+
+ document.querySelectorAll('[data-nav]').forEach(b => {
+ b.onclick = () => {
+ section = b.dataset.nav;
+ shell();
+ };
+ });
+
+ render();
+}
+
+function pagehead(title, sub, action = ''){
+ return `
+ <div class="pagehead">
+ <div>
+ <h1>${title}</h1>
+ <p>${sub}</p>
+ </div>
+ <div class="row no-print">${action}</div>
+ </div>
+ `;
+}
+
+function table(headers, rowsHtml){
+ if(!rowsHtml || !rowsHtml.length){
+ return `<div class="empty">🌱 Belum ada data di sini. Ayo tambahkan sekarang!</div>`;
+ }
+ return `
+ <div class="tablewrap">
+ <table>
+ <thead>
+ <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
+ </thead>
+ <tbody>
+ ${rowsHtml.join('')}
+ </tbody>
+ </table>
+ </div>
+ `;
+}
+
+function render(){
+ const m = document.querySelector('#mainContent');
+ if(!m) return;
+
+ if(section === 'Beranda'){
+ const userSubmissions = db.submissions.filter(s => s.studentId === current.id);
+ const gradedCount = db.submissions.filter(s => s.grade !== null).length;
+ const chatCount = current.role === 'Siswa'
+ ? db.interactions.filter(c => c.studentId === current.id).length
+ : db.interactions.length;
+
+ m.innerHTML = `
+ <section class="welcome">
+ <span class="pill">🌻 PORTAL BELAJAR ${esc(db.school.name)}</span>
+ <h1>Belajar Ceria, Bereksplorasi, dan Raih Bintang Prestasimu!</h1>
+ <p>Hai <b>${esc(current.name)}</b>! Setiap karya dan langkah kecilmu hari ini adalah awal masa depan yang gemilang. ✨</p>
+ </section>
+
+ <div class="stats">
+ <article class="stat">
+ <div class="staticon" style="background:#ecfdf5">📚</div>
+ <div>
+ <strong>${db.lessons.length}</strong>
+ <span>Pelajaran PAUD</span>
+ </div>
+ </article>
+ <article class="stat">
+ <div class="staticon" style="background:#fff7ed">🎨</div>
+ <div>
+ <strong>${db.materials.length}</strong>
+ <span>Bahan Ajar Drive</span>
+ </div>
+ </article>
+ <article class="stat">
+ <div class="staticon" style="background:#fefce8">⭐</div>
+ <div>
+ <strong>${current.role === 'Siswa' ? userSubmissions.filter(s=>s.grade!==null).length : gradedCount}</strong>
+ <span>${current.role === 'Siswa' ? 'Tugas Dinilai' : 'Telah Dinilai'}</span>
+ </div>
+ </article>
+ <article class="stat">
+ <div class="staticon" style="background:#eff6ff">💬</div>
+ <div>
+ <strong>${chatCount}</strong>
+ <span>Pesan Guru & Ortu</span>
+ </div>
+ </article>
+ </div>
+
+ <div class="section-title">Akses Cepat Modul PAUD 🌟</div>
+ <div class="features">
+ <button class="feature" data-goto="Interaksi Ortu">
+ <div>
+ <span class="ico">💬</span>
+ <h3>Interaksi Guru & Orang Tua</h3>
+ <p>Ruang obrolan dua arah, balasan cepat, berbagi tautan & unggah banyak berkas hingga 50MB ke Drive.</p>
+ </div>
+ <span class="feature-badge" style="background:#eff6ff;color:#1d4ed8">Multi-File s/d 50MB</span>
+ </button>
+ <button class="feature" data-goto="Rapor PAUD">
+ <div>
+ <span class="ico">📋</span>
+ <h3>Rapor Perkembangan Anak</h3>
+ <p>Rekap capaian 8 bidang PAUD per semester lengkap dengan narasi guru & cetak rapor.</p>
+ </div>
+ <span class="feature-badge">Rekap Semester</span>
+ </button>
+ <button class="feature" data-goto="Sertifikat">
+ <div>
+ <span class="ico">🏅</span>
+ <h3>Sertifikat & Piagam</h3>
+ <p>Cetak piagam penghargaan otomatis atas prestasi dan perilaku terpuji ananda.</p>
+ </div>
+ <span class="feature-badge" style="background:#fef3c7;color:#b45309">${db.certificates.length} Piagam</span>
+ </button>
+ <button class="feature" data-goto="Portofolio">
+ <div>
+ <span class="ico">🖼️</span>
+ <h3>Galeri Portofolio Karya</h3>
+ <p>Dokumentasi foto hasil karya mewarnai, melipat, dan kreasi terbaik anak.</p>
+ </div>
+ <span class="feature-badge">${db.portfolio.length} Karya Tersimpan</span>
+ </button>
+ <button class="feature" data-goto="Bahan ajar">
+ <div>
+ <span class="ico">🎨</span>
+ <h3>Bahan Ajar Multimedia</h3>
+ <p>Video YouTube, MP4, lembar kerja PDF, dokumen Word, dan gambar ceria.</p>
+ </div>
+ <span class="feature-badge">${db.materials.length} Berkas & Video</span>
+ </button>
+ <button class="feature" data-goto="Tugas">
+ <div>
+ <span class="ico">🧩</span>
+ <h3>Kegiatan & Tugas</h3>
+ <p>Kirimkan hasil karya mewarnai, bercerita, dan kreasi seru di sini.</p>
+ </div>
+ <span class="feature-badge">${db.tasks.length} Kegiatan Aktif</span>
+ </button>
+ </div>
+ `;
+ m.querySelectorAll('[data-goto]').forEach(b => {
+ b.onclick = () => { section = b.dataset.goto; shell(); };
+ });
+ return;
+ }
+
+ if(section === 'Interaksi Ortu'){
+ const students = db.users.filter(u => u.role === 'Siswa');
+ if(current.role === 'Siswa') selectedChatStudentId = current.id;
+ if(!students.some(s => s.id === selectedChatStudentId) && students.length){
+ selectedChatStudentId = students[0].id;
+ }
+ const activeStudent = students.find(s => s.id === selectedChatStudentId) || { id: 'u-siswa', name: 'Siswa', parentName: 'Orang Tua' };
+ const threadMessages = db.interactions.filter(msg => msg.studentId === activeStudent.id);
+
+ const threadSidebarHtml = current.role !== 'Siswa' ? `
+ <div class="chat-threads">
+ <div style="font-weight:800;font-size:13px;color:var(--primary);padding:4px 6px">👨‍👩‍👧‍👦 DAFTAR ORANG TUA SISWA</div>
+ ${students.map(st => {
+ const count = db.interactions.filter(x => x.studentId === st.id).length;
+ return `
+ <button class="thread-item ${st.id === activeStudent.id ? 'active' : ''}" data-selectchat="${st.id}">
+ <div style="font-weight:800;font-size:14px">🧒 ${esc(st.name)}</div>
+ <small style="display:block;color:var(--muted);font-size:12px">Wali: ${esc(st.parentName || 'Orang Tua')} · ${count} pesan</small>
+ </button>
+ `;
+ }).join('')}
+ </div>
+ ` : '';
+
+ const messagesHtml = threadMessages.length ? threadMessages.map(msg => {
+ const isMe = msg.senderId === current.id;
+ const attachments = Array.isArray(msg.files) && msg.files.length
+ ? msg.files
+ : ((msg.fileName || msg.driveFileUrl) ? [{
+ fileName: msg.fileName || 'Lampiran Berkas',
+ fileMimeType: msg.fileMimeType || '',
+ fileSizeMB: msg.fileSizeMB || 0,
+ driveFileUrl: msg.driveFileUrl || '',
+ localData: msg.localData || ''
+ }] : []);
+
+ return `
+ <div class="msg-bubble ${isMe ? 'me' : 'other'}">
+ <div class="msg-meta">${esc(msg.senderName)} (${esc(msg.senderRole)}) · ${esc(msg.createdAt)}</div>
+ <div>${esc(msg.message)}</div>
+ ${attachments.length ? attachments.map(att => {
+ const hrefUrl = att.driveFileUrl || att.localData || '';
+ const isImg = (att.fileMimeType || '').startsWith('image/') && hrefUrl;
+ return `
+ <div class="msg-attachment">
+ <div style="width:100%">
+ ${isImg ? `<img src="${esc(hrefUrl)}" alt="${esc(att.fileName)}" style="max-width:220px;max-height:130px;border-radius:8px;display:block;margin-bottom:6px;object-fit:cover">` : ''}
+ <div style="font-weight:800;font-size:12.5px">📎 ${esc(att.fileName || 'Lampiran Berkas')}</div>
+ <small style="opacity:.85">${att.fileSizeMB ? att.fileSizeMB + ' MB · ' : ''}Google Drive</small>
+ </div>
+ ${hrefUrl ? `
+ <a class="btn small sun" href="${esc(hrefUrl)}" target="_blank" download="${esc(att.fileName || 'lampiran')}">
+ 👁️ Buka / Unduh
+ </a>
+ ` : '<span class="badge">Tercatat</span>'}
+ </div>
+ `;
+ }).join('') : ''}
+ </div>
+ `;
+ }).join('') : `<div class="empty">💬 Belum ada percakapan untuk ananda <b>${esc(activeStudent.name)}</b>.</div>`;
+
+ m.innerHTML = pagehead(
+ 'Interaksi Guru & Orang Tua Siswa 💬',
+ 'Komunikasi dua arah, balasan cepat, berbagi tautan portal, serta unggah banyak berkas hingga 50MB ke Google Drive.'
+ ) + `
+ <div class="share-box no-print">
+ <div>
+ <div style="font-weight:800;font-size:13.5px;color:#065f46">🔗 Bagikan Akses Portal LMS ke Orang Tua</div>
+ <small style="color:var(--muted)">Tautan aktif: <b>${esc(getShareAppUrl() || 'Belum diatur')}</b></small>
+ </div>
+ <div class="row">
+ <button type="button" class="btn small primary" id="chatCopyLinkBtn">Salin Link Aplikasi</button>
+ <button type="button" class="btn small wa" id="chatWaShareBtn">Bagikan ke WhatsApp</button>
+ <button type="button" class="btn small blue" id="chatDeviceShareBtn">Bagikan Perangkat</button>
+ <span id="chatShareStatus" style="font-size:12px;font-weight:800;color:var(--primary)"></span>
+ </div>
+ </div>
+
+ <div class="${current.role !== 'Siswa' ? 'chat-layout' : ''}">
+ ${threadSidebarHtml}
+ <div class="chat-panel">
+ <div class="chat-header">
+ <div>
+ <h3 style="margin:0;font-size:18px">🧒 Ananda: ${esc(activeStudent.name)}</h3>
+ <small style="color:var(--muted);font-weight:700">Wali Murid: ${esc(activeStudent.parentName || 'Orang Tua')}</small>
+ </div>
+ <span class="badge bsb">☁️ Multi-Berkas s/d ${MAX_UPLOAD_MB} MB</span>
+ </div>
+
+ <div class="chat-messages" id="chatMessagesBox">
+ ${messagesHtml}
+ </div>
+
+ <form class="chat-composer" id="chatForm">
+ <div class="quick-replies">
+ <button type="button" class="chip" data-quick="Assalamualaikum, terima kasih atas informasinya ya Bu/Bunda.">Terima kasih informasinya</button>
+ <button type="button" class="chip" data-quick="Mohon izin, ananda hari ini kurang sehat / ada keperluan keluarga.">Izin tidak masuk</button>
+ <button type="button" class="chip" data-quick="Berikut kami lampirkan dokumentasi kegiatan / karya ananda di rumah.">Lampiran kegiatan rumah</button>
+ </div>
+
+ <div class="field" style="margin-bottom:10px">
+ <textarea name="message" id="chatMessageInput" required placeholder="Tulis pesan konsultasi, kabar harian ananda, atau keterangan lampiran..." style="min-height:66px"></textarea>
+ </div>
+
+ <div class="field" style="margin-bottom:10px;background:var(--primary-soft);border:1.5px dashed #6ee7b7;padding:12px;border-radius:14px">
+ <label style="font-size:12px;font-weight:800;color:#065f46;display:block;margin-bottom:4px">
+ 📎 Lampirkan Banyak Berkas Multi-Format (Maks. ${MAX_UPLOAD_MB} MB / berkas):
+ </label>
+ <input type="file" id="chatFileInput" multiple style="padding:7px;font-size:13px;background:#fff">
+ <div id="chatPendingFilesList" class="row" style="margin-top:8px"></div>
+ </div>
+
+ <div class="row" style="justify-content:flex-end">
+ <button class="btn primary" id="btnSendChat" style="padding:12px 22px">
+ Kirim Pesan & Lampiran 🚀
+ </button>
+ </div>
+ </form>
+ </div>
+ </div>
+ `;
+
+ const chatShareStatus = document.querySelector('#chatShareStatus');
+ document.querySelector('#chatCopyLinkBtn').onclick = () => copyAppLink(chatShareStatus);
+ document.querySelector('#chatWaShareBtn').onclick = shareAppWhatsApp;
+ document.querySelector('#chatDeviceShareBtn').onclick = () => shareAppDevice(chatShareStatus);
+
+ document.querySelectorAll('[data-quick]').forEach(chip => {
+ chip.onclick = () => {
+ const ta = document.querySelector('#chatMessageInput');
+ if(ta){ ta.value = chip.dataset.quick; ta.focus(); }
+ };
+ });
+
+ const pendingListEl = document.querySelector('#chatPendingFilesList');
+ const chatFileInput = document.querySelector('#chatFileInput');
+ function renderPendingChatFiles(){
+ if(!pendingListEl) return;
+ if(!pendingChatFiles.length){
+ pendingListEl.innerHTML = '<small style="color:var(--muted)">Belum ada berkas dipilih (opsional).</small>';
+ return;
+ }
+ pendingListEl.innerHTML = pendingChatFiles.map((f, idx) => `
+ <span class="badge" style="background:#fff;border:1px solid #a7f3d0;color:#065f46">
+ 📄 ${esc(f.name)} (${formatBytesMB(f.size)} MB)
+ <button type="button" data-rmpending="${idx}" style="border:0;background:transparent;color:var(--rose);font-weight:800;padding:0 2px">✕</button>
+ </span>
+ `).join('');
+ pendingListEl.querySelectorAll('[data-rmpending]').forEach(rmBtn => {
+ rmBtn.onclick = () => {
+ pendingChatFiles.splice(parseInt(rmBtn.dataset.rmpending, 10), 1);
+ renderPendingChatFiles();
+ };
+ });
+ }
+ renderPendingChatFiles();
+
+ chatFileInput.onchange = e => {
+ const selected = Array.from(e.target.files || []);
+ for(const file of selected){
+ if(file.size > MAX_UPLOAD_BYTES){
+ alert(`Ukuran berkas "${file.name}" (${formatBytesMB(file.size)} MB) melebihi batas maksimal ${MAX_UPLOAD_MB} MB!`);
+ continue;
+ }
+ pendingChatFiles.push(file);
+ }
+ chatFileInput.value = '';
+ renderPendingChatFiles();
+ };
+
+ const box = document.querySelector('#chatMessagesBox');
+ if(box) box.scrollTop = box.scrollHeight;
+
+ m.querySelectorAll('[data-selectchat]').forEach(b => {
+ b.onclick = () => {
+ selectedChatStudentId = b.dataset.selectchat;
+ render();
+ };
+ });
+
+ document.querySelector('#chatForm').onsubmit = async e => {
+ e.preventDefault();
+ const btn = document.querySelector('#btnSendChat');
+ const fd = new FormData(e.currentTarget);
+ const filesToUpload = [...pendingChatFiles];
+
+ btn.disabled = true;
+ btn.textContent = filesToUpload.length ? '⏳ Mengunggah ke Drive...' : '⏳ Mengirim...';
+
+ try {
+ const uploadedList = [];
+ for(const f of filesToUpload){
+ const up = await uploadFileToDrive(f, 'OBROLAN_ORTU');
+ if(up) uploadedList.push(up);
+ }
+
+ const nowStr = new Date().toLocaleString('sv-SE').slice(0, 16);
+ const senderDisplay = current.role === 'Siswa'
+ ? `${current.parentName || 'Orang Tua ' + current.name}`
+ : current.name;
+
+ const firstFile = uploadedList[0] || null;
+ const totalSizeMB = uploadedList.reduce((sum, item) => sum + (item.fileSizeMB || 0), 0);
+
+ const newMsg = {
+ id: 'msg-' + Date.now(),
+ threadId: 'thr-' + activeStudent.id,
+ studentId: activeStudent.id,
+ studentName: activeStudent.name,
+ senderId: current.id,
+ senderName: senderDisplay,
+ senderRole: current.role === 'Siswa' ? 'Orang Tua' : current.role,
+ message: fd.get('message').trim(),
+ files: uploadedList,
+ fileName: uploadedList.map(x => x.fileName).join(', '),
+ fileMimeType: firstFile ? firstFile.fileMimeType : '',
+ fileSizeMB: parseFloat(totalSizeMB.toFixed(2)),
+ driveFileUrl: firstFile ? firstFile.driveFileUrl : '',
+ driveFileId: firstFile ? firstFile.driveFileId : '',
+ createdAt: nowStr
+ };
+
+ pendingChatFiles = [];
+ db.interactions.push(newMsg);
+ save();
+ await syncPushSheet('interactions', newMsg);
+ render();
+ } catch(err) {
+ alert('❌ Gagal mengirim pesan: ' + err.message);
+ btn.disabled = false;
+ btn.textContent = 'Kirim Pesan & Lampiran 🚀';
+ }
+ };
+ return;
+ }
+
+ if(section === 'Rapor PAUD'){
+ const canEdit = (current.role === 'Admin' || current.role === 'Guru');
+ const list = current.role === 'Siswa' ? db.rapor.filter(r => r.studentId === current.id) : db.rapor;
+ const addBtn = canEdit ? `<button class="btn primary" id="btnAddRapor">＋ Buat Rapor Semester</button>` : '';
+
+ m.innerHTML = pagehead('Rapor Perkembangan Anak PAUD 📋', 'Rekap evaluasi holistik 8 aspek perkembangan anak usia dini per semester.', addBtn) + `
+ ${list.length ? list.map(r => `
+ <section class="card">
+ <div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px">
+ <div>
+ <span class="badge bsb">${esc(r.semester)} · TA ${esc(r.academicYear)}</span>
+ <h2 style="margin:6px 0 2px">🧒 ${esc(r.studentName)}</h2>
+ <small style="color:var(--muted)">Diterbitkan pada: ${fmt(r.createdAt)}</small>
+ </div>
+ <div class="row no-print">
+ <button class="btn small sun" onclick="window.print()">🖨️ Cetak Rapor</button>
+ ${canEdit ? `<button class="btn small danger" data-delrapor="${r.id}">Hapus</button>` : ''}
+ </div>
+ </div>
+ <div class="tablewrap">
+ <table>
+ <thead><tr><th>Bidang Pengembangan PAUD</th><th>Capaian Perkembangan</th></tr></thead>
+ <tbody>
+ <tr><td>🕌 Nilai Agama & Budi Pekerti</td><td>${predBadge(r.nam)}</td></tr>
+ <tr><td>🔤 Literasi & Bahasa Ceria</td><td>${predBadge(r.lit)}</td></tr>
+ <tr><td>🔢 Numerasi & Logika Kognitif</td><td>${predBadge(r.num)}</td></tr>
+ <tr><td>🎨 Seni, Musik & Kreativitas</td><td>${predBadge(r.art)}</td></tr>
+ <tr><td>🏃 Motorik Kasar & Gerak Sehat</td><td>${predBadge(r.mtrK)}</td></tr>
+ <tr><td>✂️ Motorik Halus & Kemandirian</td><td>${predBadge(r.mtrH)}</td></tr>
+ <tr><td>🔬 Sains & Eksplorasi Alam</td><td>${predBadge(r.sns)}</td></tr>
+ <tr><td>🤝 Sosial Emosional & Karakter</td><td>${predBadge(r.sosem)}</td></tr>
+ </tbody>
+ </table>
+ </div>
+ <div class="notice" style="margin-top:16px"><b>💌 Catatan Narasi Perkembangan Wali Kelas:</b><br>"${esc(r.teacherNote)}"</div>
+ </section>
+ `).join('') : `<section class="card"><div class="empty">📋 Belum ada laporan rapor semester.</div></section>`}
+ `;
+
+ if(document.querySelector('#btnAddRapor')){
+ document.querySelector('#btnAddRapor').onclick = () => {
+ const predOptions = `
+ <option value="BSB">BSB - Berkembang Sangat Baik</option>
+ <option value="BSH" selected>BSH - Berkembang Sesuai Harapan</option>
+ <option value="MB">MB - Mulai Berkembang</option>
+ <option value="BB">BB - Belum Berkembang</option>
+ `;
+ dialog('Terbitkan Rapor Perkembangan Anak 📋', `
+ <form>
+ <div class="field"><label>Pilih Siswa</label><select name="studentId" required>${db.users.filter(u=>u.role==='Siswa').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
+ <div class="field"><label>Semester</label><select name="semester"><option>Semester 1 (Ganjil)</option><option>Semester 2 (Genap)</option></select></div>
+ <div class="schoolgrid" style="margin-top:0">
+ <div class="field"><label>🕌 Agama & Budi Pekerti</label><select name="nam">${predOptions}</select></div>
+ <div class="field"><label>🔤 Literasi & Bahasa</label><select name="lit">${predOptions}</select></div>
+ <div class="field"><label>🔢 Numerasi & Logika</label><select name="num">${predOptions}</select></div>
+ <div class="field"><label>🎨 Seni & Kreativitas</label><select name="art">${predOptions}</select></div>
+ <div class="field"><label>🏃 Motorik Kasar</label><select name="mtrK">${predOptions}</select></div>
+ <div class="field"><label>✂️ Motorik Halus</label><select name="mtrH">${predOptions}</select></div>
+ <div class="field"><label>🔬 Sains & Alam</label><select name="sns">${predOptions}</select></div>
+ <div class="field"><label>🤝 Sosial Emosional</label><select name="sosem">${predOptions}</select></div>
+ </div>
+ <div class="field"><label>Catatan Narasi Guru</label><textarea name="teacherNote" required></textarea></div>
+ <button class="btn primary" style="width:100%">Simpan & Terbitkan Rapor 📋</button>
+ </form>
+ `, async f => {
+ const st = db.users.find(u => u.id === f.get('studentId'));
+ const newRap = {
+ id: 'rap-' + Date.now(), studentId: st.id, studentName: st.name, semester: f.get('semester'), academicYear: db.year,
+ nam: f.get('nam'), lit: f.get('lit'), num: f.get('num'), art: f.get('art'),
+ mtrK: f.get('mtrK'), mtrH: f.get('mtrH'), sns: f.get('sns'), sosem: f.get('sosem'),
+ teacherNote: f.get('teacherNote'), createdAt: new Date().toISOString().split('T')[0]
+ };
+ db.rapor.unshift(newRap);
+ save();
+ await syncPushSheet('rapor', newRap);
+ shell();
+ }, '660px');
+ };
+ }
+ m.querySelectorAll('[data-delrapor]').forEach(b => {
+ b.onclick = () => { if(confirm('Hapus data rapor ini?')){ db.rapor = db.rapor.filter(x => x.id !== b.dataset.delrapor); save(); shell(); } };
+ });
+ return;
+ }
+
+ if(section === 'Sertifikat'){
+ const canEdit = (current.role === 'Admin' || current.role === 'Guru');
+ const list = current.role === 'Siswa' ? db.certificates.filter(c => c.studentId === current.id) : db.certificates;
+ const addBtn = canEdit ? `<button class="btn primary" id="btnAddCert">＋ Buat Piagam / Sertifikat</button>` : '';
+
+ m.innerHTML = pagehead('Sertifikat & Piagam Prestasi 🏅', 'Penghargaan digital siap cetak untuk menumbuhkan rasa percaya diri anak.', addBtn) + `
+ <div class="features" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+ ${list.length ? list.map(c => `
+ <article class="feature" style="border-top:5px solid #f59e0b">
+ <div>
+ <div class="row" style="justify-content:space-between"><span class="ico">🏅</span><span class="badge" style="background:#fef3c7;color:#b45309">${esc(c.category)}</span></div>
+ <h3>${esc(c.title)}</h3>
+ <div style="font-weight:800;color:var(--primary);margin-bottom:6px">🧒 ${esc(c.studentName)}</div>
+ <p>${esc(c.description)}</p>
+ </div>
+ <div class="row" style="border-top:1px dashed var(--line);padding-top:12px">
+ <button class="btn small sun" data-viewcert="${c.id}">🖨️ Lihat & Cetak Piagam</button>
+ ${canEdit ? `<button class="btn small danger" data-delcert="${c.id}">Hapus</button>` : ''}
+ </div>
+ </article>
+ `).join('') : `<div class="card" style="grid-column:1/-1"><div class="empty">🏅 Belum ada piagam yang diterbitkan.</div></div>`}
+ </div>
+ `;
+
+ m.querySelectorAll('[data-viewcert]').forEach(b => {
+ b.onclick = () => {
+ const c = db.certificates.find(x => x.id === b.dataset.viewcert);
+ if(!c) return;
+ dialog('Pratinjau Sertifikat Penghargaan 🏅', `
+ <div class="cert-preview">
+ <div style="font-size:44px">🌻🏅🌻</div>
+ <div style="font-weight:800;letter-spacing:.12em;color:#b45309;font-size:12px;margin-top:6px">PIAGAM PENGHARGAAN</div>
+ <h2>${esc(db.school.name)}</h2>
+ <p style="color:var(--muted);margin:8px 0">Dengan bangga memberikan penghargaan kepada:</p>
+ <div class="cert-student">${esc(c.studentName)}</div>
+ <div class="badge bsb" style="font-size:14px;padding:6px 16px;margin-bottom:12px">⭐ ${esc(c.title)}</div>
+ <p style="max-width:460px;margin:0 auto 20px;color:#334155">${esc(c.description)}</p>
+ <div style="display:flex;justify-content:space-around;margin-top:26px;font-size:13px">
+ <div><div style="color:var(--muted)">Kepala Sekolah</div><strong style="display:block;margin-top:28px">${esc(db.school.principal)}</strong></div>
+ <div><div style="color:var(--muted)">Guru Kelas (${fmt(c.date)})</div><strong style="display:block;margin-top:28px">${esc(c.teacherName)}</strong></div>
+ </div>
+ </div>
+ <div class="row no-print" style="justify-content:center;margin-top:16px"><button class="btn primary" onclick="window.print()">🖨️ Cetak / Simpan PDF Piagam</button></div>
+ `, null, '680px');
+ };
+ });
+
+ if(document.querySelector('#btnAddCert')){
+ document.querySelector('#btnAddCert').onclick = () => {
+ dialog('Terbitkan Sertifikat / Piagam Baru 🏅', `
+ <form>
+ <div class="field"><label>Pilih Penerima (Siswa)</label><select name="studentId" required>${db.users.filter(u=>u.role==='Siswa').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
+ <div class="field"><label>Judul Penghargaan</label><input name="title" required></div>
+ <div class="field"><label>Kategori</label><select name="category"><option>Prestasi Mingguan</option><option>Apresiasi Karakter</option><option>Juara Lomba Sekolah</option><option>Kelulusan / Akhir Semester</option></select></div>
+ <div class="field"><label>Keterangan Apresiasi</label><textarea name="description" required></textarea></div>
+ <button class="btn primary" style="width:100%">Terbitkan Piagam 🏅</button>
+ </form>
+ `, async f => {
+ const st = db.users.find(u => u.id === f.get('studentId'));
+ const newCert = {
+ id: 'cert-' + Date.now(), studentId: st.id, studentName: st.name, title: f.get('title'),
+ category: f.get('category'), date: new Date().toISOString().split('T')[0],
+ teacherName: current.name, description: f.get('description')
+ };
+ db.certificates.unshift(newCert);
+ save();
+ await syncPushSheet('certificates', newCert);
+ shell();
+ });
+ };
+ }
+ m.querySelectorAll('[data-delcert]').forEach(b => {
+ b.onclick = () => { if(confirm('Hapus piagam ini?')){ db.certificates = db.certificates.filter(x => x.id !== b.dataset.delcert); save(); shell(); } };
+ });
+ return;
+ }
+
+ if(section === 'Portofolio'){
+ const list = current.role === 'Siswa' ? db.portfolio.filter(p => p.studentId === current.id) : db.portfolio;
+ m.innerHTML = pagehead(
+ 'Galeri Portofolio Karya Anak 🖼️',
+ 'Dokumentasi hasil kreasi terbaik ananda yang tersimpan di Google Drive.',
+ `<button class="btn primary" id="btnAddPort">＋ Unggah Karya ke Portofolio</button>`
+ ) + `
+ <div class="portfolio-grid">
+ ${list.length ? list.map(p => {
+ const imgSrc = p.fileData || p.fileUrl;
+ return `
+ <article class="portfolio-card">
+ <div class="portfolio-thumb">
+ ${imgSrc && (p.fileType || '').startsWith('image/')
+ ? `<img src="${esc(imgSrc)}" alt="${esc(p.title)}">`
+ : `<div style="text-align:center;padding:12px"><div style="font-size:44px">🎨</div><small style="font-weight:700">${esc(p.fileName || 'Berkas Karya')}</small></div>`}
+ </div>
+ <div class="portfolio-body">
+ <div>
+ <span class="badge" style="background:var(--primary-soft);color:var(--primary);margin-bottom:6px">${esc(p.subject)}</span>
+ <h3 style="margin:4px 0">${esc(p.title)}</h3>
+ <div style="font-size:12.5px;font-weight:800;color:#d97706">🧒 ${esc(p.studentName)} · ${fmt(p.date)}</div>
+ <p style="font-size:13px;color:var(--muted);margin:8px 0 12px">${esc(p.caption)}</p>
+ </div>
+ <div class="row">
+ ${p.fileUrl ? `<a class="btn small sun" href="${esc(p.fileUrl)}" target="_blank">🌐 Lihat di Drive</a>` : ''}
+ ${(current.role !== 'Siswa' || p.studentId === current.id) ? `<button class="btn small danger" data-delport="${p.id}">Hapus</button>` : ''}
+ </div>
+ </div>
+ </article>
+ `;
+ }).join('') : `<div class="card" style="grid-column:1/-1"><div class="empty">🖼️ Belum ada karya di galeri portofolio.</div></div>`}
+ </div>
+ `;
+
+ document.querySelector('#btnAddPort').onclick = () => {
+ const students = db.users.filter(u => u.role === 'Siswa');
+ dialog('Unggah Karya Portofolio ke Drive 🖼️', `
+ <form id="portForm">
+ ${current.role !== 'Siswa' ? `<div class="field"><label>Pilih Siswa</label><select name="studentId" required>${students.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>` : ''}
+ <div class="field"><label>Judul Karya</label><input name="title" required></div>
+ <div class="field"><label>Bidang Pelajaran</label><select name="subject">${db.lessons.map(l=>`<option value="${esc(l.title)}">${esc(l.title)}</option>`).join('')}</select></div>
+ <div class="field"><label>Unggah Foto / Video Karya (Maks. ${MAX_UPLOAD_MB} MB)</label><input type="file" id="portFileInput" required></div>
+ <div class="field"><label>Cerita / Deskripsi Karya</label><textarea name="caption" required></textarea></div>
+ <button class="btn primary" id="btnSubmitPort" style="width:100%">Simpan ke Portofolio & Drive 🚀</button>
+ </form>
+ `, null);
+
+ document.querySelector('#portForm').onsubmit = async e => {
+ e.preventDefault();
+ const btn = document.querySelector('#btnSubmitPort');
+ btn.disabled = true;
+ btn.textContent = '⏳ Mengunggah ke Drive...';
+ try {
+ const fd = new FormData(e.currentTarget);
+ const fInput = document.querySelector('#portFileInput');
+ const uploaded = await uploadFileToDrive(fInput.files[0], 'PORTOFOLIO');
+ const st = current.role === 'Siswa' ? current : db.users.find(u => u.id === fd.get('studentId'));
+ const newPort = {
+ id: 'port-' + Date.now(), studentId: st.id, studentName: st.name, subject: fd.get('subject'),
+ title: fd.get('title'), caption: fd.get('caption'), fileUrl: uploaded.driveFileUrl,
+ fileData: uploaded.localData, fileName: uploaded.fileName, fileType: uploaded.fileMimeType,
+ date: new Date().toISOString().split('T')[0]
+ };
+ db.portfolio.unshift(newPort);
+ save();
+ await syncPushSheet('portfolio', newPort);
+ document.querySelectorAll('[data-close]').forEach(b => b.click());
+ shell();
+ } catch(err) {
+ alert(err.message);
+ btn.disabled = false;
+ btn.textContent = 'Simpan ke Portofolio & Drive 🚀';
+ }
+ };
+ };
+ m.querySelectorAll('[data-delport]').forEach(b => {
+ b.onclick = () => { if(confirm('Hapus karya portofolio ini?')){ db.portfolio = db.portfolio.filter(x => x.id !== b.dataset.delport); save(); shell(); } };
+ });
+ return;
+ }
+
+ if(section === 'Bahan ajar'){
+ const canManage = (current.role === 'Admin' || current.role === 'Guru');
+ const addMatBtn = canManage ? `<button class="btn primary" id="btnOpenAddMat">＋ Unggah / Tambah Bahan Ajar</button>` : '';
+ const rows = db.materials.map(mat => {
+ const fmtType = (mat.format || 'URL').toUpperCase();
+ let actionButtons = `<button class="btn small sun" data-viewmat="${mat.id}">${fmtType === 'YOUTUBE' || fmtType === 'MP4' ? '▶️ Putar Video' : '👁️ Buka / Lihat'}</button>`;
+ if(mat.fileData){
+ actionButtons += `<a class="btn small" download="${esc(mat.fileName || 'berkas-materi')}" href="${esc(mat.fileData)}">📥 Unduh</a>`;
+ } else if(mat.sourceUrl){
+ actionButtons += `<a class="btn small" href="${esc(mat.sourceUrl)}" target="_blank">🌐 Drive / Tautan</a>`;
+ }
+ if(canManage){
+ actionButtons += `<button class="btn small primary" data-editmat="${mat.id}">✏️ Ubah</button><button class="btn small danger" data-delmat="${mat.id}">Hapus</button>`;
+ }
+ return `<tr><td><b>${esc(mat.title)}</b><div style="font-size:12px;color:var(--muted);margin-top:3px">${esc(mat.description || '—')}</div></td><td><span class="badge">${esc(mat.subject)}</span></td><td>${fmtBadge(mat.format)}</td><td><div class="row">${actionButtons}</div></td></tr>`;
+ });
+
+ m.innerHTML = pagehead('Bahan Ajar & Materi Pembelajaran 🎨', 'Mendukung DOCX, PDF, JPEG, PNG, MP4 (hingga 50MB di Drive), YouTube, dan Tautan Web.', addMatBtn) + `<section class="card">${table(['Judul Materi & Deskripsi', 'Pelajaran', 'Format', 'Aksi & Pratinjau'], rows)}</section>`;
+ if(document.querySelector('#btnOpenAddMat')) document.querySelector('#btnOpenAddMat').onclick = () => openMaterialModal();
+ m.querySelectorAll('[data-viewmat]').forEach(b => b.onclick = () => { const mat = db.materials.find(x => x.id === b.dataset.viewmat); if(mat) viewMaterial(mat); });
+ m.querySelectorAll('[data-editmat]').forEach(b => b.onclick = () => { const mat = db.materials.find(x => x.id === b.dataset.editmat); if(mat) openMaterialModal(mat); });
+ m.querySelectorAll('[data-delmat]').forEach(b => b.onclick = () => { if(confirm('Hapus materi bahan ajar ini?')){ db.materials = db.materials.filter(x => x.id !== b.dataset.delmat); save(); shell(); } });
+ return;
+ }
+
+ if(section === 'Pelajaran'){
+ const addLessonBtn = (current.role === 'Admin' || current.role === 'Guru') ? `<button class="btn primary" id="btnAddLesson">＋ Tambah Pelajaran Baru</button>` : '';
+ m.innerHTML = pagehead('Pelajaran Anak TK 📚', '8 Bidang Pengembangan Holistik Sesuai Usia Dini (PAUD Merdeka)', addLessonBtn) + `
+ <div class="features" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">
+ ${db.lessons.map(l => {
+ const taskCount = db.tasks.filter(t => t.subject === l.title).length;
+ const matCount = db.materials.filter(mat => mat.subject === l.title).length;
+ return `
+ <article class="feature" style="background:white;border-top:5px solid ${l.color || '#10b981'}">
+ <div>
+ <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="ico" style="margin:0">${l.emoji || '📖'}</span><span class="badge" style="background:#f8fafc;font-weight:800">${esc(l.code || 'TK')}</span></div>
+ <h3>${esc(l.title)}</h3>
+ <p>${esc(l.desc)}</p>
+ </div>
+ <div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px" class="row">
+ <span class="badge">🧩 ${taskCount} Tugas</span>
+ <span class="badge">🎨 ${matCount} Materi</span>
+ ${(current.role === 'Admin') ? `<button class="btn small danger" style="margin-left:auto" data-delles="${l.id}">Hapus</button>` : ''}
+ </div>
+ </article>
+ `;
+ }).join('')}
+ </div>
+ `;
+ if(document.querySelector('#btnAddLesson')){
+ document.querySelector('#btnAddLesson').onclick = () => {
+ dialog('Tambah Bidang Pelajaran TK', `<form><div class="field"><label>Nama Bidang Pelajaran</label><input name="title" required></div><div class="field"><label>Kode Singkat</label><input name="code" required></div><div class="field"><label>Pilihan Ikon Emoji</label><input name="emoji" value="✨" required></div><div class="field"><label>Deskripsi & Capaian Belajar Anak</label><textarea name="desc" required></textarea></div><button class="btn primary" style="width:100%;margin-top:8px">Simpan Pelajaran 💾</button></form>`, async f => {
+ const newLes = { id: 'les-' + Date.now(), title: f.get('title'), code: f.get('code'), emoji: f.get('emoji'), desc: f.get('desc'), color: '#10b981' };
+ db.lessons.push(newLes); save(); await syncPushSheet('lessons', newLes); shell();
+ });
+ };
+ }
+ m.querySelectorAll('[data-delles]').forEach(b => b.onclick = () => { if(confirm('Hapus mata pelajaran ini?')){ db.lessons = db.lessons.filter(x => x.id !== b.dataset.delles); save(); shell(); } });
+ return;
+ }
+
+ if(section === 'Tugas'){
+ const addTugasBtn = (current.role === 'Admin' || current.role === 'Guru') ? `<button class="btn primary" id="btnAddTask">＋ Buat Tugas Ceria</button>` : '';
+ const rows = db.tasks.map(t => {
+ const mySub = db.submissions.find(s => s.taskId === t.id && s.studentId === current.id);
+ const allSub = db.submissions.filter(s => s.taskId === t.id);
+ let actionCol = '';
+ if(current.role === 'Siswa'){
+ if(mySub){
+ actionCol = mySub.grade !== null
+ ? `<span class="badge bsb">✓ Sudah Dinilai (${mySub.grade})</span><button class="btn small sun" data-viewgrade="${mySub.id}">Lihat Nilai ⭐</button>`
+ : `<span class="badge wait">Terkirim (Menunggu Guru)</span>`;
+ } else {
+ actionCol = `<button class="btn small sun" data-submittask="${t.id}">📤 Kirim Hasil Karya</button>`;
+ }
+ } else {
+ actionCol = `<span class="badge">${allSub.length} Terkumpul</span><button class="btn small primary" data-gotograde="${t.id}">Beri Nilai ✏️</button><button class="btn small danger" data-deltask="${t.id}">Hapus</button>`;
+ }
+ return `<tr><td><b>${esc(t.title)}</b><div style="font-size:12px;color:var(--muted);margin-top:3px">${esc(t.description)}</div></td><td><span class="badge">${esc(t.subject)}</span></td><td>${fmt(t.due)}</td><td><div class="row">${actionCol}</div></td></tr>`;
+ });
+
+ m.innerHTML = pagehead('Tugas & Kegiatan Murid 🧩', 'Karya seru anak untuk dikerjakan bersama bunda dan ayah.', addTugasBtn) + `<section class="card">${table(['Judul Kegiatan', 'Pelajaran', 'Batas Waktu', 'Status & Aksi'], rows)}</section>`;
+ if(document.querySelector('#btnAddTask')){
+ document.querySelector('#btnAddTask').onclick = () => {
+ dialog('Tambah Tugas Kegiatan Anak', `<form><div class="field"><label>Judul Kegiatan / Tugas</label><input name="title" required></div><div class="field"><label>Bidang Pelajaran</label><select name="subject" required>${db.lessons.map(l => `<option value="${esc(l.title)}">${esc(l.title)}</option>`).join('')}</select></div><div class="field"><label>Batas Waktu</label><input name="due" type="date" required value="${new Date(Date.now()+7*86400000).toISOString().split('T')[0]}"></div><div class="field"><label>Petunjuk Kegiatan</label><textarea name="description" required></textarea></div><button class="btn primary" style="width:100%;margin-top:6px">Simpan Kegiatan 🧩</button></form>`, async f => {
+ const newTask = { id: 't-' + Date.now(), title: f.get('title'), subject: f.get('subject'), due: f.get('due'), description: f.get('description'), createdAt: new Date().toISOString().split('T')[0] };
+ db.tasks.unshift(newTask); save(); await syncPushSheet('tasks', newTask); shell();
+ });
+ };
+ }
+ m.querySelectorAll('[data-submittask]').forEach(b => {
+ b.onclick = () => {
+ const t = db.tasks.find(x => x.id === b.dataset.submittask);
+ dialog(`Kumpulkan Tugas: ${esc(t.title)}`, `<form id="submitTaskForm"><div class="notice"><b>Petunjuk Guru:</b><br>${esc(t.description)}</div><div class="field"><label>Cerita Hasil Karya / Jawaban Anak</label><textarea name="answer" required></textarea></div><div class="field"><label>📎 Unggah Foto / Video Karya ke Drive (Maks. ${MAX_UPLOAD_MB} MB)</label><input type="file" id="subFileInput"></div><button class="btn sun" id="btnSubmitTaskWork" style="width:100%;margin-top:6px;font-size:15px">Kirimkan ke Ibu Guru 🚀</button></form>`, null);
+ document.querySelector('#submitTaskForm').onsubmit = async e => {
+ e.preventDefault();
+ const btn = document.querySelector('#btnSubmitTaskWork');
+ btn.disabled = true; btn.textContent = '⏳ Mengirimkan Karya...';
+ try {
+ const fd = new FormData(e.currentTarget);
+ const fInput = document.querySelector('#subFileInput');
+ let uploaded = null;
+ if(fInput.files && fInput.files[0]) uploaded = await uploadFileToDrive(fInput.files[0], 'JAWABAN_TUGAS');
+ const newSub = {
+ id: 'sub-' + Date.now(), taskId: t.id, studentId: current.id, studentName: current.name,
+ answer: fd.get('answer'), fileUrl: uploaded ? uploaded.driveFileUrl : '', fileName: uploaded ? uploaded.fileName : '',
+ date: new Date().toISOString().split('T')[0], grade: null, stars: null, predicate: null, feedback: null, gradedBy: null, gradedAt: null
+ };
+ db.submissions.push(newSub); save(); await syncPushSheet('submissions', newSub);
+ document.querySelectorAll('[data-close]').forEach(x => x.click()); shell();
+ } catch(err) { alert(err.message); btn.disabled = false; btn.textContent = 'Kirimkan ke Ibu Guru 🚀'; }
+ };
+ };
+ });
+ m.querySelectorAll('[data-viewgrade], [data-gotograde]').forEach(b => b.onclick = () => { section = 'Penilaian'; shell(); });
+ m.querySelectorAll('[data-deltask]').forEach(b => b.onclick = () => { if(confirm('Hapus tugas ini beserta penilaiannya?')){ db.tasks = db.tasks.filter(x => x.id !== b.dataset.deltask); db.submissions = db.submissions.filter(x => x.taskId !== b.dataset.deltask); save(); shell(); } });
+ return;
+ }
+
+ if(section === 'Penilaian'){
+ if(current.role === 'Siswa'){
+ const mySubs = db.submissions.filter(s => s.studentId === current.id);
+ const gradedList = mySubs.filter(s => s.grade !== null);
+ const totalStars = gradedList.reduce((acc, c) => acc + (c.stars || 0), 0);
+ m.innerHTML = pagehead('Bintang & Nilai Prestasiku ⭐', 'Lihat hasil evaluasi, bintang, dan apresiasi penuh cinta dari Ibu Guru!') + `
+ <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <article class="stat" style="background:#fefce8;border:1px solid #fde047"><div class="staticon" style="background:#facc15">🌟</div><div><strong style="color:#a16207">${totalStars} Bintang</strong><span>Total Bintang Terkumpul</span></div></article>
+ <article class="stat" style="background:#ecfdf5;border:1px solid #a7f3d0"><div class="staticon" style="background:#6ee7b7">🏆</div><div><strong style="color:#065f46">${gradedList.length} Tugas</strong><span>Sudah Dinilai Guru</span></div></article>
+ <article class="stat" style="background:#fff7ed;border:1px solid #fed7aa"><div class="staticon" style="background:#fdba74">⏳</div><div><strong style="color:#9a3412">${mySubs.length - gradedList.length} Tugas</strong><span>Menunggu Pemeriksaan</span></div></article>
+ </div>
+ <section class="card">
+ <h2>Daftar Nilai Karya dan Tugas Saya</h2>
+ ${mySubs.length ? `<div style="display:grid;gap:14px">${mySubs.map(s => {
+ const task = db.tasks.find(t => t.id === s.taskId) || { title: 'Tugas Belajar', subject: 'Pelajaran TK' };
+ const isGraded = s.grade !== null;
+ return `<div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="badge" style="background:var(--primary-soft);color:var(--primary);margin-bottom:6px">${esc(task.subject)}</div><h3 style="margin:2px 0 6px;font-size:18px">${esc(task.title)}</h3><small style="color:var(--muted)">📅 Dikumpulkan pada: ${fmt(s.date)}</small></div><div>${predBadge(s.predicate)}</div></div><div style="background:#fafaf9;border-left:4px solid var(--primary);padding:10px 14px;border-radius:0 12px 12px 0;margin:12px 0;font-size:13.5px"><b>Karya/Jawabanmu:</b> "${esc(s.answer)}"${s.fileUrl ? `<div style="margin-top:6px"><a class="btn small" href="${esc(s.fileUrl)}" target="_blank">📎 Lihat Berkas Karya di Drive</a></div>` : ''}</div>${isGraded ? `<div class="grade-box"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div><span style="font-size:12.5px;font-weight:800;color:var(--muted)">NILAI ANGKA:</span><span style="font-size:22px;font-weight:800;color:var(--primary);margin-left:6px">${s.grade} / 100</span></div><div><span class="stars">${starStr(s.stars)}</span><span style="font-weight:800;color:#d97706">(${s.stars} Bintang)</span></div></div><div style="background:#fefce8;border:1px solid #fde047;border-radius:12px;padding:12px;color:#854d0e"><b style="display:block;margin-bottom:4px">💌 Catatan Apresiasi Guru (${esc(s.gradedBy || 'Ibu Guru')}):</b>"${esc(s.feedback || 'Karyamu sangat bagus!')}"</div></div>` : `<div class="notice" style="margin:8px 0 0">⏳ <b>Sedang diperiksa oleh Guru!</b></div>`}</div>`;
+ }).join('')}</div>` : `<div class="empty">🧶 Belum ada tugas yang dikumpulkan.</div>`}
+ </section>
+ `;
+ } else {
+ const rows = db.submissions.map(sub => {
+ const task = db.tasks.find(t => t.id === sub.taskId) || { title: 'Tugas Dihapus', subject: '-' };
+ const isGraded = sub.grade !== null;
+ return `<tr><td><b>${esc(sub.studentName)}</b><small style="display:block;color:var(--muted)">Tgl: ${fmt(sub.date)}</small></td><td><b>${esc(task.title)}</b><div style="font-size:12px;color:var(--muted)">${esc(task.subject)}</div></td><td><div style="max-width:260px;font-size:13px;background:#fafaf9;padding:8px 10px;border-radius:10px;border:1px solid var(--line)">"${esc(sub.answer)}"${sub.fileUrl ? `<div style="margin-top:6px"><a class="btn small" href="${esc(sub.fileUrl)}" target="_blank">📎 Berkas Drive</a></div>` : ''}</div></td><td>${isGraded ? `<div><strong style="color:var(--primary);font-size:16px">${sub.grade}</strong><span class="stars" style="font-size:14px"> ${starStr(sub.stars)}</span></div><div>${predBadge(sub.predicate)}</div>` : '<span class="badge wait">⏳ Belum Dinilai</span>'}</td><td><button class="btn small sun" data-gradesub="${sub.id}">${isGraded ? '✏️ Ubah Nilai' : '⭐ Beri Nilai'}</button></td></tr>`;
+ });
+ m.innerHTML = pagehead('Penilaian Tugas Murid ⭐', 'Evaluasi hasil kegiatan, berikan skor, bintang, predikat PAUD & umpan balik positif.') + `<section class="card"><h2>Daftar Lembar Kerja & Tugas Murid</h2>${table(['Nama Siswa', 'Tugas & Pelajaran', 'Jawaban / Hasil Karya', 'Nilai & Predikat', 'Aksi'], rows)}</section>`;
+ m.querySelectorAll('[data-gradesub]').forEach(b => {
+ b.onclick = () => {
+ const sub = db.submissions.find(s => s.id === b.dataset.gradesub);
+ const task = db.tasks.find(t => t.id === sub.taskId) || { title: 'Tugas' };
+ dialog(`Form Penilaian: ${esc(sub.studentName)}`, `<form><div style="background:var(--primary-soft);padding:12px;border-radius:12px;margin-bottom:12px"><div><b>Tugas:</b> ${esc(task.title)}</div><div style="margin-top:4px"><b>Jawaban Siswa:</b> "${esc(sub.answer)}"</div></div><div class="field"><label>Nilai Angka (0 - 100)</label><input name="grade" type="number" min="0" max="100" required value="${sub.grade !== null ? sub.grade : 90}"></div><div class="field"><label>Rating Bintang (1 - 5)</label><select name="stars" required><option value="5" ${sub.stars === 5 ? 'selected' : ''}>⭐⭐⭐⭐⭐ (5 Bintang)</option><option value="4" ${sub.stars === 4 ? 'selected' : ''}>⭐⭐⭐⭐ (4 Bintang)</option><option value="3" ${sub.stars === 3 ? 'selected' : ''}>⭐⭐⭐ (3 Bintang)</option><option value="2" ${sub.stars === 2 ? 'selected' : ''}>⭐⭐ (2 Bintang)</option><option value="1" ${sub.stars === 1 ? 'selected' : ''}>⭐ (1 Bintang)</option></select></div><div class="field"><label>Predikat PAUD</label><select name="predicate" required><option value="BSB" ${sub.predicate === 'BSB' ? 'selected' : ''}>BSB - Berkembang Sangat Baik</option><option value="BSH" ${sub.predicate === 'BSH' ? 'selected' : ''}>BSH - Berkembang Sesuai Harapan</option><option value="MB" ${sub.predicate === 'MB' ? 'selected' : ''}>MB - Mulai Berkembang</option><option value="BB" ${sub.predicate === 'BB' ? 'selected' : ''}>BB - Belum Berkembang</option></select></div><div class="field"><label>Catatan Guru</label><textarea name="feedback" required>${esc(sub.feedback || 'Hebat sekali ananda!')}</textarea></div><button class="btn primary" style="width:100%;margin-top:6px;font-size:15px">Simpan & Terbitkan Nilai ⭐</button></form>`, f => {
+ sub.grade = parseInt(f.get('grade'), 10) || 0; sub.stars = parseInt(f.get('stars'), 10) || 5;
+ sub.predicate = f.get('predicate'); sub.feedback = f.get('feedback');
+ sub.gradedBy = current.name; sub.gradedAt = new Date().toISOString().split('T')[0];
+ save(); shell();
+ });
+ };
+ });
+ }
+ return;
+ }
+
+ if(section === 'Profil sekolah'){
+ m.innerHTML = pagehead('Profil Satuan PAUD 🏫', 'Informasi lembaga dan komitmen tumbuh kembang anak.') + `<section class="card"><h2>${esc(db.school.name)}</h2><p style="color:var(--primary);font-weight:700;margin-top:-6px">${esc(db.school.tagline)}</p><div class="schoolgrid"><div class="schoolitem"><b>📍 Alamat Sekolah</b>${esc(db.school.address)}</div><div class="schoolitem"><b>👩‍💼 Kepala Sekolah</b>${esc(db.school.principal)}</div><div class="schoolitem"><b>🗓️ Tahun Pelajaran Aktif</b>${esc(db.year)}</div><div class="schoolitem"><b>☁️ Penyimpanan Cloud</b>Google Drive & Google Sheet</div></div></section>`;
+ return;
+ }
+
+ if(section === 'Kalender'){
+ const addEventBtn = (current.role === 'Admin' || current.role === 'Guru') ? `<button class="btn primary" id="btnAddEvent">＋ Tambah Agenda</button>` : '';
+ const rows = db.events.sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(e => `<tr><td><b>${fmt(e.date)}</b></td><td>${esc(e.title)}</td><td><span class="badge">${esc(e.type)}</span></td>${(current.role==='Admin'||current.role==='Guru') ? `<td><button class="btn small danger" data-delev="${e.id}">Hapus</button></td>` : ''}</tr>`);
+ m.innerHTML = pagehead('Kalender Pendidikan PAUD 🗓️', 'Jadwal tema pembelajaran, kegiatan bermain, dan hari libur sekolah.', addEventBtn) + `<section class="card">${table(['Tanggal', 'Nama Kegiatan', 'Kategori', ...((current.role==='Admin'||current.role==='Guru')?['Aksi']: [])], rows)}</section>`;
+ if(document.querySelector('#btnAddEvent')){
+ document.querySelector('#btnAddEvent').onclick = () => {
+ dialog('Tambah Agenda Baru', `<form><div class="field"><label>Nama Agenda</label><input name="title" required></div><div class="field"><label>Tanggal</label><input name="date" type="date" required value="${new Date().toISOString().split('T')[0]}"></div><div class="field"><label>Kategori</label><select name="type"><option>Kegiatan sekolah</option><option>Perayaan hari besar</option><option>Hari libur nasional</option><option>Hari libur sekolah</option></select></div><button class="btn primary" style="width:100%;margin-top:6px">Simpan Agenda 🗓️</button></form>`, async f => {
+ const newEv = { id: 'e-' + Date.now(), title: f.get('title'), date: f.get('date'), type: f.get('type') };
+ db.events.push(newEv); save(); await syncPushSheet('events', newEv); shell();
+ });
+ };
+ }
+ m.querySelectorAll('[data-delev]').forEach(b => b.onclick = () => { db.events = db.events.filter(x => x.id !== b.dataset.delev); save(); shell(); });
+ return;
+ }
+
+ if(section === 'Absensi'){
+ const addAbsenBtn = (current.role === 'Admin' || current.role === 'Guru') ? `<button class="btn primary" id="btnAddAbsen">＋ Catat Presensi Harian</button>` : '';
+ const rows = db.attendance.map(a => `<tr><td>${fmt(a.date)}</td><td><b>${esc(a.name)}</b></td><td><span class="badge ${a.status==='Hadir'?'bsb':a.status==='Izin'?'mb':'bb'}">${esc(a.status)}</span></td><td>${esc(a.note || '—')}</td></tr>`);
+ m.innerHTML = pagehead('Presensi & Kehadiran Kelas 🌟', 'Catatan jurnal kehadiran ananda tercinta di sekolah.', addAbsenBtn + ` <button class="btn small sun no-print" onclick="window.print()">🖨️ Cetak Rekap</button>`) + `<section class="card">${table(['Tanggal', 'Nama Siswa', 'Status Kehadiran', 'Catatan Guru'], rows)}</section>`;
+ if(document.querySelector('#btnAddAbsen')){
+ document.querySelector('#btnAddAbsen').onclick = () => {
+ dialog('Catat Kehadiran Siswa', `<form><div class="field"><label>Pilih Siswa</label><select name="studentId" required>${db.users.filter(u=>u.role==='Siswa').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div><div class="field"><label>Tanggal</label><input name="date" type="date" required value="${new Date().toISOString().split('T')[0]}"></div><div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Sakit</option><option>Izin</option><option>Alpa</option></select></div><div class="field"><label>Catatan Guru</label><input name="note"></div><button class="btn primary" style="width:100%;margin-top:6px">Simpan Presensi 🌟</button></form>`, async f => {
+ const st = db.users.find(u => u.id === f.get('studentId'));
+ const newAtt = { id: 'att-' + Date.now(), date: f.get('date'), studentId: st.id, name: st.name, status: f.get('status'), note: f.get('note') };
+ db.attendance.unshift(newAtt); save(); await syncPushSheet('attendance', newAtt); shell();
+ });
+ };
+ }
+ return;
+ }
+
+ if(section === 'Pengguna'){
+ const rows = db.users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td><code>${esc(u.username)}</code></td><td><span class="badge ${u.role==='Admin'?'bsb':u.role==='Guru'?'bsh':'mb'}">${esc(u.role)}</span></td><td>${esc(u.parentName || '—')}</td><td>${u.id !== 'u-admin' ? `<button class="btn small danger" data-deluser="${u.id}">Hapus</button>` : '<small style="color:var(--muted)">Akun Utama</small>'}</td></tr>`);
+ m.innerHTML = pagehead('Keluarga Sekolah & Pengguna 👨‍👩‍👧‍👦', 'Kelola akun Pendidik, Peserta Didik, Orang Tua, dan Administrator.', `<button class="btn primary" id="btnAddUser">＋ Tambah Akun</button>`) + `<section class="card">${table(['Nama Lengkap', 'Username', 'Peran (Role)', 'Nama Orang Tua / Wali', 'Aksi'], rows)}</section>`;
+ document.querySelector('#btnAddUser').onclick = () => {
+ dialog('Tambah Pengguna Baru', `<form><div class="field"><label>Nama Lengkap</label><input name="name" required></div><div class="field"><label>Nama Orang Tua / Wali</label><input name="parentName"></div><div class="field"><label>No. HP / WhatsApp</label><input name="phone"></div><div class="field"><label>Username</label><input name="username" required></div><div class="field"><label>Kata Sandi</label><input name="password" required value="123456"></div><div class="field"><label>Peran</label><select name="role"><option>Siswa</option><option>Guru</option><option>Admin</option></select></div><button class="btn primary" style="width:100%;margin-top:6px">Simpan Akun 👨‍👩‍👧‍👦</button></form>`, async f => {
+ const un = f.get('username').trim();
+ if(db.users.some(x=>x.username===un)){ alert('Username sudah digunakan!'); return; }
+ const newUser = { id: 'u-' + Date.now(), name: f.get('name'), username: un, password: f.get('password'), role: f.get('role'), parentName: f.get('parentName') || '-', phone: f.get('phone') || '-', createdAt: new Date().toISOString().split('T')[0] };
+ db.users.push(newUser); save(); await syncPushSheet('users', newUser); shell();
+ });
+ };
+ m.querySelectorAll('[data-deluser]').forEach(b => b.onclick = () => { if(confirm('Hapus pengguna ini?')){ db.users = db.users.filter(x => x.id !== b.dataset.deluser); save(); shell(); } });
+ return;
+ }
+
+ if(section === 'Pengaturan'){
+ m.innerHTML = pagehead('Pengaturan Sistem & Sinkronisasi ⚙️', 'Kelola tautan publik aplikasi, sinkronisasi Google Sheet, dan tahun ajaran.') + `
+ <section class="card">
+ <h2>🔗 URL Publik Aplikasi LMS</h2>
+ <div class="field">
+ <label>URL Web App (Terisi otomatis saat dijalankan sebagai Web App Apps Script)</label>
+ <input id="inputPublicAppUrl" type="url" value="${esc(db.publicAppUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec">
+ </div>
+ <div class="row">
+ <button class="btn primary" id="btnSavePublicUrl">💾 Simpan URL Publik</button>
+ <button class="btn small" id="btnSetCopyUrl">Salin Link Sekarang</button>
+ <button class="btn small wa" id="btnSetWaUrl">Bagikan ke WhatsApp</button>
+ <button class="btn blue" id="btnSyncNow" ${isSyncing ? 'disabled' : ''}>${isSyncing ? '⏳ Menyinkronkan...' : '🔄 Tarik Data dari Google Sheet'}</button>
+ </div>
+ </section>
+ <section class="card">
+ <h2>Tahun Pelajaran Aktif</h2>
+ <div class="row">
+ <input id="inputYear" value="${esc(db.year)}" style="max-width:240px">
+ <button class="btn primary" id="btnSaveYear">Simpan Tahun Pelajaran</button>
+ </div>
+ </section>
+ `;
+
+ document.querySelector('#btnSavePublicUrl').onclick = () => { db.publicAppUrl = document.querySelector('#inputPublicAppUrl').value.trim(); save(); alert('✅ URL Publik disimpan!'); shell(); };
+ document.querySelector('#btnSetCopyUrl').onclick = () => { copyAppLink(); alert('✅ Link disalin: ' + getShareAppUrl()); };
+ document.querySelector('#btnSetWaUrl').onclick = shareAppWhatsApp;
+ document.querySelector('#btnSyncNow').onclick = syncPullAllFromSheet;
+ document.querySelector('#btnSaveYear').onclick = () => { const y = document.querySelector('#inputYear').value.trim(); if(y){ db.year = y; save(); shell(); } };
+ }
+}
+
+if(current) shell();
+else login();
+})();
+</script>
+</body>
+</html>
